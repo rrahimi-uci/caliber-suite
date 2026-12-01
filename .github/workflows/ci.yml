@@ -130,7 +130,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -175,7 +175,7 @@ jobs:
         working-directory: sdk/caliber-sdk
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: sdk/caliber-sdk/pyproject.toml
@@ -274,7 +274,7 @@ jobs:
         working-directory: sdk/caliber-plugin-sdk
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: sdk/caliber-plugin-sdk/pyproject.toml
@@ -325,7 +325,7 @@ jobs:
         working-directory: sdk/caliber-cli
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: sdk/caliber-cli/pyproject.toml
@@ -370,7 +370,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -388,7 +388,7 @@ jobs:
     needs: [lint, type-check]
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -431,7 +431,7 @@ jobs:
     needs: [lint, type-check]
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -467,7 +467,7 @@ jobs:
     needs: [lint, type-check]
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -492,7 +492,7 @@ jobs:
     needs: [lint, type-check]
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -589,7 +589,7 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -657,7 +657,7 @@ jobs:
       }}
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -740,7 +740,7 @@ jobs:
       }}
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -773,7 +773,7 @@ jobs:
       }}
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -864,7 +864,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -942,7 +942,7 @@ jobs:
       }}
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -1136,7 +1136,7 @@ jobs:
     # hand-off is already soft: a missing artifact triggers a local rebuild.
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -1253,7 +1253,7 @@ jobs:
     # nothing exercised that path. See docs/reports/alpha/caliber-alpha-gaps.md, P0-6.
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -1326,7 +1326,7 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
@@ -1467,7 +1467,7 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v5
-      - uses: astral-sh/setup-uv@v10.3.3
+      - uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: caliber/pyproject.toml
