@@ -193,7 +193,7 @@ jobs:
         run: python -m autocd.incident
       - name: Save encrypted incident evidence
         if: ${{ inputs.diagnose_state == true && inputs.export_incident == true }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: caliber-autocd-incident
           path: /tmp/caliber-autocd-state-${{ github.run_id }}/incident.enc
@@ -288,7 +288,7 @@ jobs:
         run: python -m autocd.state_crypto seal "$AUTOCD_STATE_DIR/workflow.sqlite3" "$AUTOCD_STATE_DIR/workflow.state.enc"
       - name: Save coordinator state
         if: ${{ always() && steps.restore.outcome == 'success' && inputs.diagnose_state != true && inputs.export_incident != true }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: caliber-autocd-state
           path: /tmp/caliber-autocd-state-${{ github.run_id }}/workflow.state.enc
