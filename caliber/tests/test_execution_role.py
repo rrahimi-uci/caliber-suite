@@ -630,6 +630,9 @@ def test_postgresql_a_renewal_blocked_on_the_lease_row_gives_up_with_a_lock_time
         # the failure is the store's, not the controller's abandoned wait.
         assert any("lease store is unavailable" in m for m in records.messages), records.messages
         await controller.stop()
+        # ``stop`` does not wait for the lease thread (``shutdown(wait=False)``). Join it before the engine is disposed:
+        # a connection still checked out at that moment is never closed, and is reported when it is garbage collected.
+        await asyncio.to_thread(controller._executor.shutdown, wait=True)
 
     with _database("postgresql", tmp_path, monkeypatch) as (engine, factory):
         asyncio.run(scenario(engine, factory))
