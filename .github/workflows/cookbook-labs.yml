@@ -84,7 +84,10 @@ concurrency:
 jobs:
   labs:
     name: Run every cookbook lab (API and UI)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: GitHub moved the alias to Ubuntu 26.04, which Playwright does not support
+    # ("Playwright does not support chromium on ubuntu26.04-x64"), so `playwright install --with-deps` failed.
+    # Move back to ubuntu-latest once the Playwright version in caliber-ui supports it.
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     services:
       postgres:
