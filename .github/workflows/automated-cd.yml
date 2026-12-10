@@ -19,7 +19,9 @@ permissions:
 jobs:
   test:
     name: Automated CD tests
-    runs-on: ubuntu-latest
+    # ubuntu-latest is now Ubuntu 26.04, whose sudo-rs ignores `sudo -E`; the isolated worker
+    # needs the preserved environment (model keys, HOME handling). Pin until autocd stops relying on -E.
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v7
