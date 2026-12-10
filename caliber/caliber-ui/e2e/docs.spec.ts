@@ -26,6 +26,9 @@ test.describe("Docs Shell", () => {
     await expect(
       page.locator('#reference .ref-card[href="m-06-workflows.html"]'),
     ).toBeVisible();
+    // The landing search returns the 12 best matches, and "workflow" now appears in far more pages than that, so a
+    // second page is asserted with a query that names it rather than by its rank under a broad one.
+    await page.locator("#landingSearch").fill("calibration architecture");
     await expect(
       page.locator('#reference .ref-card[href="m-15-calibration.html"]'),
     ).toBeVisible();
