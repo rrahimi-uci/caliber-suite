@@ -306,6 +306,21 @@ def _code_policy_unbound_by_default() -> Iterator[None]:
     bind_code_policy(None)
 
 
+@pytest.fixture(autouse=True)
+def _active_sandbox_config_unbound_by_default() -> Iterator[None]:
+    """``create_app`` binds the operator configuration process-wide (``bind_sandbox_config``), and the reference profile's
+    node refusals (EP-011, EP-012) read the profile from it.
+
+    A test that starts a reference-profile app (``test_safe_reference_config_starts``) must not make a later test on the same
+    xdist worker refuse a ``python_code`` or ``external_app`` node, so every test begins and ends with it unbound.
+    """
+    from caliber.workflows.runtime import bind_sandbox_config
+
+    bind_sandbox_config(None)
+    yield
+    bind_sandbox_config(None)
+
+
 @pytest.fixture
 def fixed_step_clock(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     """Pin the agent-step boundary's default clock (B08.3) to 2026-10-26T09:00:00Z with no time passing.
