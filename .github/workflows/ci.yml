@@ -929,7 +929,10 @@ jobs:
 
   cookbook-ui-only:
     name: Cookbook UI-only browser journeys
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: GitHub moved the alias to Ubuntu 26.04, which Playwright does not support
+    # ("Playwright does not support chromium on ubuntu26.04-x64"), so `playwright install --with-deps` failed.
+    # Move back to ubuntu-latest once the Playwright version in caliber-ui supports it.
+    runs-on: ubuntu-24.04
     needs: [changes, ui]
     if: >-
       ${{
@@ -1245,7 +1248,10 @@ jobs:
 
   alpha-journey:
     name: Alpha journey (browser)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: GitHub moved the alias to Ubuntu 26.04, which Playwright does not support
+    # ("Playwright does not support chromium on ubuntu26.04-x64"), so `playwright install --with-deps` failed.
+    # Move back to ubuntu-latest once the Playwright version in caliber-ui supports it.
+    runs-on: ubuntu-24.04
     needs: [lint]
     timeout-minutes: 30
     # Runs on every PR and on main. The journey is the alpha's one promise (calibrate, review,
@@ -1303,7 +1309,10 @@ jobs:
 
   beta-journey:
     name: Beta journey (browser)
-    runs-on: ubuntu-latest
+    # Pinned, not ubuntu-latest: GitHub moved the alias to Ubuntu 26.04, which Playwright does not support
+    # ("Playwright does not support chromium on ubuntu26.04-x64"), so `playwright install --with-deps` failed.
+    # Move back to ubuntu-latest once the Playwright version in caliber-ui supports it.
+    runs-on: ubuntu-24.04
     needs: [lint]
     timeout-minutes: 45
     # Cookbook 22 is the installed Beta identity: the runner boots a fresh reference-profile
