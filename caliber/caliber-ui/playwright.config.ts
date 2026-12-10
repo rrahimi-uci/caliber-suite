@@ -29,6 +29,10 @@ const FEATURE_FLAGS = {
   // The Aria toggle is disabled while no LLM key is set, which made the shell spec fail on any machine without one.
   // The suite asserts the product surface, not a model, so it runs the deterministic fake engine.
   CALIBER_ASSISTANT_ENGINE: "fake",
+  // ``approval-panel.spec.ts`` opens runs that only ``scripts/approval_panel_e2e_seed.py`` creates, and this config
+  // runs that spec; without the seed all six of its scenarios fail with "workflow run ... not found". The alpha config
+  // sets the same flag for the same spec.
+  CALIBER_E2E_SEED_APPROVAL_PANEL: "1",
 };
 
 export default defineConfig({
