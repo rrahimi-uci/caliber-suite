@@ -259,7 +259,7 @@ uvicorn caliber.server:create_app --factory --reload --host 127.0.0.1 --port 500
         <code>anthropic</code> and the <code>simulated</code> list should be empty (or list only the subsystems you left
         on a stub):
       </p>
-      <pre><code>curl -s http://127.0.0.1:5001/ajax-api/2.0/mlflow/caliber/readiness | jq .data</code></pre>
+      <pre><code>curl -s http://127.0.0.1:5001/ajax-api/2.0/mlflow/caliber/readiness | jq '.data | {providers, simulated, ready}'</code></pre>
       <div class="terminal">
 <span class="ok">{
   "providers": {
@@ -268,7 +268,8 @@ uvicorn caliber.server:create_app --factory --reload --host 127.0.0.1 --port 500
     "promoter": "mlflow",
     "artifact_store": "mlflow"
   },
-  "simulated": []
+  "simulated": [],
+  "ready": true
 }</span>
       </div>
       <p>You can also confirm MLflow itself answered (its native UI is at <code>/</code>):</p>
