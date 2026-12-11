@@ -107,6 +107,20 @@
       "nav_order": 14.5
     },
     {
+      "href": "m-70-alpha-release-notes-main.html",
+      "label": "Alpha: what you get today",
+      "section": "start",
+      "nav_order": 14.55,
+      "doc_type": "strategy"
+    },
+    {
+      "href": "m-71-alpha-0-1-0a1-release-notes.html",
+      "label": "Alpha 0.1.0a1 release notes",
+      "section": "start",
+      "nav_order": 14.56,
+      "doc_type": "strategy"
+    },
+    {
       "href": "m-66-beta-scope.html",
       "label": "Beta scope",
       "section": "start",

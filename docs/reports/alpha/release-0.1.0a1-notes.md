@@ -3,19 +3,25 @@ audience:
   - developer
   - operator
   - decision-maker
-doc_type: reference
+doc_type: strategy
 product_area: strategy
 stability: beta
 summary: Release notes for CALIBER Suite Alpha (caliber-suite-alpha, 0.1.0a1) - what it does, how it was verified, what it does not do, and where it goes next.
 prerequisites:
   - Read the Alpha scope and limitations page, which is the authority on what the alpha claims
-reviewed_on: 2026-10-23
+reviewed_on: 2026-12-10
+version_applicability: 0.1.0a1 alpha (tag caliber-v0.1.0a1)
 tags:
   - release-notes
   - alpha
 ---
 
 # CALIBER Suite — Alpha (`caliber-suite-alpha`, 0.1.0a1)
+
+> **Published 2026-10-23; kept as the record of that tag.** `main` has moved on since: the Docker quickstart builds
+> `main`, while `scripts/install.sh` installs this tag. For what `main` does today, what needs configuration and what
+> changed in the limitations below, read [CALIBER alpha: what you get today](alpha-main-release-notes.md). Two
+> statements on this page were corrected after publication; each is marked *(corrected)*.
 
 This is the first alpha of CALIBER, the MLflow-integrated control plane for trusted agentic workflows. It is a
 **prerelease** for people who are willing to install it, use it, and report what breaks. It is not a pilot or
@@ -83,7 +89,7 @@ does (the Docker image runs it for you). The layered design is in [`ARCHITECTURE
 2. **Run a governed workflow** — build it in the studio, publish, run, approve at a human gate, wait for an event or a time.
 3. **Ground an assistant in your documents** — create a knowledge base, build a version, query it, roll it back.
 4. **Operate it** — set up projects, roles and tokens; read the audit log; inspect traces; meter LLM spend per model.
-5. **Let Aria help** — draft a prompt from a sentence, generate test cases, plan a multi-step change and approve each step.
+5. **Let Aria help** — draft a prompt from a sentence, generate test cases, plan a multi-step change and approve the plan before it runs (choose *Stop before each change* to approve step by step) *(corrected: the default plan setting asks once, not before every step)*.
 
 ## Cookbooks
 
@@ -194,7 +200,7 @@ workflow-release evaluations (the lab for that area demonstrates the boundary).
 
 ## Toward Beta
 
-The [roadmap](../../roadmap.md) is the plan. For the Beta the work that matters most is closing the limits above that
+The plan lives in the [GitHub Project](https://github.com/users/rrahimi-uci/projects/3) *(corrected: the roadmap file this sentence linked to was retired on 2026-11-04)*. For the Beta the work that matters most is closing the limits above that
 block a controlled pilot: project-scoped traces, a second approver for Apply, CSRF on by default, a container
 sandbox for tools, the trace-to-refinement loop, Postgres-first deployment and backup rehearsal, an upgrade path
 between tags, and promoting the preview areas the cookbooks prove (integrations, release signoff) to supported.

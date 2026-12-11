@@ -20,7 +20,7 @@ and event backend.
 | Object store (connection only) | `CALIBER_OBJECT_STORE_ENDPOINT_URL`, `_REGION`, `_ACCESS_KEY_SOURCE`, `_SECRET_KEY_SOURCE`, `_FORCE_PATH_STYLE` | [Object store](m-07-object-store.md) |
 | Workflow file storage | `CALIBER_WORKFLOW_STORAGE_*` | [Storage and state](m-49-storage-and-state.md) |
 | Event backend | `CALIBER_WORKFLOW_RUN_EVENT_BACKEND` (`in_process` by default; `database`, `nats` or `redis`; the Compose stack sets `nats` and `./start.sh` rejects `redis`) | [Workflows architecture](m-06-workflows.md) |
-| Preview areas (off by default) | `CALIBER_FEATURE_ARIA`, `CALIBER_FEATURE_INTEGRATIONS`, `CALIBER_FEATURE_COOKBOOKS`, `CALIBER_FEATURE_RELEASE_CANDIDATES` | [Feature flags](m-61-alpha-scope.md#feature-flags) |
+| Preview areas (Aria on by default, the others off) | `CALIBER_FEATURE_ARIA` (set `false` to turn Aria off), `CALIBER_FEATURE_INTEGRATIONS`, `CALIBER_FEATURE_COOKBOOKS`, `CALIBER_FEATURE_RELEASE_CANDIDATES` | [Feature flags](m-61-alpha-scope.md#feature-flags) |
 
 ## 1. Configure the core runtime first
 

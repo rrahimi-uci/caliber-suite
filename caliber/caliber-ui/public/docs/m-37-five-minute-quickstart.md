@@ -10,7 +10,7 @@ you decide which deeper guide you need.
 
 | Goal | Start here | Then go to |
 | --- | --- | --- |
-| Install the alpha from wheels (no Docker; until the `0.1.0a1` release assets are published you build the wheels from a checkout) | [Alpha install](m-60-alpha-install.md) | [Local bring-up](m-32-local-bring-up.md) |
+| Install the alpha without Docker (`scripts/install.sh` installs the published `0.1.0a1` wheels; you can also download them from the `caliber-v0.1.0a1` release) | [Alpha install](m-60-alpha-install.md) | [Local bring-up](m-32-local-bring-up.md) |
 | Run CALIBER locally | `make setup`, `make start` | [Local bring-up](m-32-local-bring-up.md) |
 | Verify a shared deployment | open the UI and check readiness | [Choose your CALIBER path](m-30-choose-your-path.md) |
 | Make the first Python call | [SDK guide](m-20-sdk-guide.md) | [Auth and project scoping](m-31-auth-and-project-scoping.md) |

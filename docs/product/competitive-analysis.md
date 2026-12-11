@@ -7,7 +7,7 @@ product_area: strategy
 stability: ga
 prerequisites:
   - Decision-maker overview
-reviewed_on: 2026-10-23
+reviewed_on: 2026-12-10
 version_applicability: current main branch docs contract
 tags:
   - strategy
@@ -39,7 +39,7 @@ CALIBER is not really a "workflow builder," even though it has a Workflow Studio
 | Dimension | CALIBER | Builders (Langflow/Flowise/Dify) | Automation/BPM (n8n/Flowable) | LLMOps/eval (Langfuse/Phoenix/LangSmith) | Hyperscalers (Bedrock/Vertex/Azure) |
 |---|---|---|---|---|---|
 | **Primary job** | Govern + optimize + ship agent artifacts | Build agents/RAG visually | Automate work / orchestrate processes | Observe + evaluate LLM apps | End-to-end managed GenAI stack |
-| **Automatic optimization** | 🟡 5 implemented provider paths; automatic rules choose 4, explicit pins can reach all 5, and 2 are exposed in the prompt UI/API | ❌ none (Dify = one-shot rewrite) | ❌ none | 🟡 Phoenix (OSS prompt-learning); Langfuse/LangSmith none | 🟡 Vertex + AWS + Azure (preview) optimizers |
+| **Automatic optimization** | 🟡 5 implemented provider paths; automatic rules choose 4, explicit pins can reach all 5, and 2 are exposed in the prompt UI/API | ❌ none (Dify = one-shot rewrite) | ❌ none | 🟡 Phoenix (OSS prompt-learning); LangSmith Engine proposes prompt fixes (replay validation in beta); Langfuse none | 🟡 Vertex + AWS + Azure (preview) optimizers |
 | **Eval-gated promotion + rollback** | 🟡 asset-specific: prompt advisory verdicts plus durable/reconcilable alias operations, workflow deploy gates, exact audited rollback for prompt/workflow/KB, and snapshot rollback for skills | ❌ | ❌ (Flowable: process versioning, not LLM) | ❌ (eval yes, gate/promote no) | 🟡 eval yes; gating is DIY in IAM/pipelines |
 | **Self-hosted + open** | ✅ Apache-2.0, in your infra | 🟡 mixed (MIT → source-available) | 🟡 fair-code / Apache core | ✅/🟡 (LangSmith is SaaS) | ❌ managed cloud only |
 | **Breadth of ecosystem** | 🟡 focused, young | ✅ large (100–150+ components) | ✅ huge (n8n 400–500+) | 🟡 focused | ✅ vast (whole cloud) |
@@ -112,9 +112,9 @@ Rows are products; columns are the capabilities that define a lifecycle control 
 | Dify | ✅ | ✅ (Agent node) | ✅ app-level restore | ❌ (annotation only → Arize/Langfuse) | ❌ (one-shot rewrite) | 🟡 HITL node, not metric-gated | 🟡 basic + external | ✅ / 🟡 (InfraNodus ext.) | 🟡 RBAC; audit/SSO paid |
 | n8n | ✅ | ✅ (70+ LC nodes) | 🟡 workflow history (not prompt) | 🟡 native (2025); gated Pro/Ent | ❌ (community template) | ❌ | 🟡 logs + external Langfuse | ✅ / ❌ | 🟡 RBAC; audit/SSO/Git paid |
 | Flowable | ✅ (BPMN/CMMN) | ✅ processes + 2025 Agent Engine | ✅ **process defs** (not prompts) | ❌ (deterministic tests) | ❌ | ✅ **process** approvals (not LLM) | ✅ process audit + AI cost/token | 🟡 (enterprise KB) | ✅ mature RBAC/audit |
-| Langfuse | ❌ | ❌ | ✅ prompt registry + labels | ✅ judges, datasets, experiments | ❌ | ❌ | ✅ (OTel) strong | ❌ | 🟡 RBAC (SSO paid) |
+| Langfuse | ❌ | ❌ | ✅ prompt registry + labels (protected labels on paid tiers) | ✅ judges, datasets, experiments | ❌ | 🟡 (experiment CI gate; promotion approval DIY) | ✅ (OTel) strong | ❌ | 🟡 RBAC (project RBAC, protected labels, SSO and audit log paid) |
 | Arize Phoenix | ❌ | ❌ | 🟡 | ✅ evals + experiments | 🟡 OSS Prompt Learning SDK | ❌ | ✅ (OpenInference/OTel) | ❌ | 🟡 |
-| LangSmith (+LangGraph) | 🟡 | ✅ (LangGraph, OSS) | ✅ prompt hub | ✅ datasets + judges + annotation | ❌ | 🟡 (CI gates DIY) | ✅ strong | ❌ | 🟡 (SaaS; self-host = Ent) |
+| LangSmith (+LangGraph) | 🟡 | ✅ (LangGraph, OSS) | ✅ prompt hub + staging/production promotion | ✅ datasets + judges + annotation | 🟡 Engine fix proposals (beta) | 🟡 (CI gates DIY; promotion is an ungated pointer move) | ✅ strong | 🟡 Fleet approval inbox for agent actions | 🟡 (SaaS; self-host = Ent) |
 | MLflow GenAI | ❌ | ❌ | ✅ registry + aliases | ✅ `genai.evaluate` + `make_judge` (~20 judges) | 🟡 experimental: `optimize_prompts` (GEPA+MetaPrompt), `optimize_prompt` (DSPy MIPROv2) | 🟡 `@mlflow.test` CI gate (3.14); manual alias | ✅ OTel tracing | 🟡 evaluates RAG; no native store | 🟡 RBAC (3.13) |
 | AWS Bedrock *(Agents→AgentCore)* | ✅ (Flows) | ✅ (AgentCore) | ✅ Prompt Management | ✅ model + RAG eval + LLM-judge | 🟡 Advanced Prompt Optim. (eval-driven) | 🟡 DIY (Step Functions/IAM) | ✅ (CloudWatch/AgentCore, OTel) | ✅ / ✅ (Neptune GraphRAG, managed) | ✅ IAM + guardrails |
 | Vertex AI *(→ Gemini Ent. Agent Platform)* | ✅ | ✅ (Agent Engine/ADK) | ✅ prompt mgmt | ✅ Gen AI Eval Service | ✅ Prompt Optimizer (eval-driven) | 🟡 DIY in MLOps pipelines | ✅ (Cloud Trace, OTel) | ✅ / ❌ (GraphRAG = DIY Spanner) | ✅ IAM + Model Armor |
@@ -190,9 +190,9 @@ flowchart LR
 
 This is the cluster whose *measurement* layer most overlaps with CALIBER — and where CALIBER's *optimization + orchestration + governance* is the differentiator. It is also the cluster undergoing the most **consolidation**: Langfuse (MIT core, ~30k★) was acquired by **ClickHouse** (Jan 2026); Promptfoo (MIT, ~23k★) **agreed to be acquired by OpenAI** (announced Mar 9, 2026, pending close); Helicone by **Mintlify** (now maintenance-mode); and W&B Weave rides **CoreWeave** (acquisition closed May 2025). LangSmith + LangGraph (~36k★ on LangGraph; LangChain raised $125M at a $1.25B valuation, Oct 2025) remain the agent-building mindshare leaders; Arize Phoenix (ELv2, ~10k★) is the other strong open tracer.
 
-- **Langfuse** (MIT core, self-host + cloud). The closest OSS analog to CALIBER's **measurement** layer: prompt management (versioning + labels + deployment), tracing (OTel), evaluation (LLM-judge, datasets, experiments), and human annotation. **No auto-optimization, no agent/workflow orchestration, no knowledge bases, and no eval-gated auto-promotion pipeline.**
+- **Langfuse** (MIT core, self-host + cloud). The closest OSS analog to CALIBER's **measurement** layer: prompt management (versioning + labels + deployment), tracing (OTel), evaluation (LLM-judge, datasets, experiments), and human annotation. **No auto-optimization, no agent/workflow orchestration and no knowledge bases.** Since May 2026 an experiment GitHub Action can fail CI on a regression, and protected labels (paid tiers) limit who may move `production`, but Langfuse's own guide says approval workflows for prompt promotion are not built in; the enterprise audit log does record prompt label changes.
 - **Arize Phoenix** (Elastic-2.0; self-host free, Phoenix Cloud managed, Arize AX the enterprise SaaS). Strong OpenInference/OTel tracing + evals + experiments — and, unlike the rest of this cluster, an **OSS prompt-optimization** path (the `prompt-learning` SDK + an "Optimize Prompts Automatically" tutorial). Its gap vs. CALIBER is the *governed loop*: no agent/workflow orchestration, no knowledge bases, and **no gated-and-audited promotion** — it can observe, evaluate, and optimize a prompt, but not govern-to-ship.
-- **LangSmith + LangGraph.** LangSmith (proprietary SaaS; self-host on enterprise) is a strong tracing + eval + prompt-hub + annotation product; **LangGraph** (MIT) is excellent stateful agent orchestration with HITL. Together they cover build + observe + evaluate — but **LangSmith is closed/SaaS**, there is **no automatic optimization**, and eval-gated promotion is a **DIY CI** pattern.
+- **LangSmith + LangGraph.** LangSmith (proprietary SaaS; self-host on enterprise) is a strong tracing + eval + prompt-hub + annotation product; **LangGraph** (MIT) is excellent stateful agent orchestration with HITL. Together they cover build + observe + evaluate — but **LangSmith is closed/SaaS**, its staging/production prompt promotion is a pointer move with no evaluation gate or approval step, and eval-gated promotion is a **DIY CI** pattern. LangSmith Engine now diagnoses traces and proposes prompt or code fixes (it never merges; replay validation is a cloud-only beta), and the Fleet inbox lets agents pause for human approval of specific actions.
 - **W&B Weave** (proprietary; W&B). LLM tracing + eval + datasets with strong experiment lineage; **no optimization/promotion/agents/KB**, and it's SaaS-first.
 - **Promptfoo** (MIT). A developer eval + red-teaming harness (assertions, LLM-judge, CI). Great as a *gate primitive*; **not** an observability, lifecycle, or optimization platform.
 
@@ -472,3 +472,10 @@ No single competitor occupies all of it:
 - **[98]** [Migrate from Prompt Flow to Microsoft Agent Framework](https://learn.microsoft.com/en-us/azure/foundry-classic/how-to/prompt-flow-migration-overview) — Microsoft Learn
 - **[99]** [Microsoft Agent Framework Overview](https://learn.microsoft.com/en-us/agent-framework/overview/) — Microsoft Learn
 - **[100]** [`microsoft/graphrag` (MIT OSS; "not an officially supported Microsoft offering")](https://github.com/microsoft/graphrag) — GitHub
+- **[101]** [Prompt CI/CD with Langfuse (approval workflows not built in; checked 2026-12-10)](https://langfuse.com/resources/engineering/prompt-cicd) — Langfuse
+- **[102]** [Experiment CI/CD gates (changelog, 2026-05-25)](https://langfuse.com/changelog/2026-05-25-experiment-ci-cd-gates) — Langfuse
+- **[103]** [Audit logs (Enterprise; includes prompt label changes)](https://langfuse.com/docs/administration/audit-logs) — Langfuse Docs
+- **[104]** [Manage prompts: environments and promotion (checked 2026-12-10)](https://docs.langchain.com/langsmith/manage-prompts) — Docs by LangChain
+- **[105]** [LangSmith Engine (checked 2026-12-10)](https://docs.langchain.com/langsmith/engine) — Docs by LangChain
+- **[106]** [Fleet access and oversight (approval inbox)](https://docs.langchain.com/langsmith/fleet/access-and-oversight) — Docs by LangChain
+- **[107]** [Self-hosted LangSmith (an Enterprise add-on)](https://docs.langchain.com/langsmith/self-hosted) — Docs by LangChain
