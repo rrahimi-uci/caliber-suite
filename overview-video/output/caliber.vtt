@@ -1,357 +1,724 @@
 WEBVTT
 
-00:00:00.488 --> 00:00:04.512 line:88% position:50% align:center
-Friday at five, someone tweaks the
-prompt behind your support agent.
+00:00:00.454 --> 00:00:01.652 line:88% position:50% align:center
+Meet Maya.
 
-00:00:04.512 --> 00:00:07.875 line:88% position:50% align:center
-By Monday, it's approving
-refunds it shouldn't.
+00:00:01.652 --> 00:00:05.077 line:88% position:50% align:center
+Maya runs support automation
+at a software company,
 
-00:00:07.875 --> 00:00:08.950 line:88% position:50% align:center
-Who changed it?
+00:00:05.077 --> 00:00:07.967 line:88% position:50% align:center
+and refund requests arrive all day.
 
-00:00:08.950 --> 00:00:10.000 line:88% position:50% align:center
-What did it score?
+00:00:07.967 --> 00:00:10.949 line:88% position:50% align:center
+The team's workflow
+validates each ticket,
 
-00:00:10.000 --> 00:00:11.638 line:88% position:50% align:center
-How fast can you undo it?
+00:00:10.949 --> 00:00:14.373 line:88% position:50% align:center
+looks up the customer's account,
+checks the refund policy,
 
-00:00:11.638 --> 00:00:15.562 line:88% position:50% align:center
-With CALIBER, every change is
-scored, approved by a person,
+00:00:14.373 --> 00:00:18.071 line:88% position:50% align:center
+and decides: approve it,
+or send it to a person.
 
-00:00:15.562 --> 00:00:17.550 line:88% position:50% align:center
-and one click from rollback.
+00:00:18.071 --> 00:00:21.379 line:88% position:50% align:center
+In production, it
+breaks in three places.
 
-00:00:18.717 --> 00:00:23.029 line:88% position:50% align:center
-CALIBER is an open-source
-control plane for AI agents.
+00:00:21.379 --> 00:00:23.631 line:88% position:50% align:center
+When the account service
+has a bad minute,
 
-00:00:23.029 --> 00:00:27.017 line:88% position:50% align:center
+00:00:23.631 --> 00:00:26.522 line:88% position:50% align:center
+runs crash with an
+error nobody can read.
+
+00:00:26.522 --> 00:00:29.465 line:88% position:50% align:center
+The help center still
+says fourteen days,
+
+00:00:29.465 --> 00:00:32.121 line:88% position:50% align:center
+while the policy now says thirty.
+
+00:00:32.121 --> 00:00:34.647 line:88% position:50% align:center
+And when someone changes
+a step on Friday,
+
+00:00:34.647 --> 00:00:38.267 line:88% position:50% align:center
+nobody can say on Monday what
+is live, who approved it,
+
+00:00:38.267 --> 00:00:39.704 line:88% position:50% align:center
+or how to undo it.
+
+00:00:42.121 --> 00:00:47.902 line:88% position:50% align:center
+CALIBER is an open-source control
+plane for AI agents and workflows.
+
+00:00:47.902 --> 00:00:51.821 line:88% position:50% align:center
 It runs beside MLflow and
-governs what an agent is made of:
+governs what they are made of:
 
-00:00:27.017 --> 00:00:31.917 line:88% position:50% align:center
+00:00:51.821 --> 00:00:56.535 line:88% position:50% align:center
 prompts, tools, skills,
 workflows and knowledge bases.
 
-00:00:31.917 --> 00:00:34.579 line:88% position:50% align:center
+00:00:56.535 --> 00:00:59.439 line:88% position:50% align:center
 Each one moves through
 the same loop: author,
 
-00:00:34.579 --> 00:00:39.154 line:88% position:50% align:center
+00:00:59.439 --> 00:01:04.360 line:88% position:50% align:center
 test, evaluate, review,
 apply, and roll back.
 
-00:00:40.317 --> 00:00:42.267 line:88% position:50% align:center
-Let's follow one real request.
+00:01:04.360 --> 00:01:07.217 line:88% position:50% align:center
+Let's fix Maya's three problems with it.
 
-00:00:42.267 --> 00:00:46.529 line:88% position:50% align:center
-Our support team needs a tool that
-decides whether a refund is allowed.
+00:01:08.421 --> 00:01:10.426 line:88% position:50% align:center
+Maya starts in Workflows.
 
-00:00:46.529 --> 00:00:49.792 line:88% position:50% align:center
+00:01:10.426 --> 00:01:14.085 line:88% position:50% align:center
+This is refund intake,
+opened in Workflow Studio.
+
+00:01:14.085 --> 00:01:17.731 line:88% position:50% align:center
+Each box is a node: start,
+validate the ticket,
+
+00:01:17.731 --> 00:01:19.944 line:88% position:50% align:center
+check the order reference,
+look up the account,
+
+00:01:19.944 --> 00:01:22.314 line:88% position:50% align:center
+decide, and the final output.
+
+00:01:22.314 --> 00:01:26.793 line:88% position:50% align:center
+Select a node, and the inspector
+shows exactly what it runs.
+
+00:01:26.793 --> 00:01:31.142 line:88% position:50% align:center
+The lookup is an HTTP request
+to the account service.
+
+00:01:31.142 --> 00:01:34.515 line:88% position:50% align:center
+Validate and decide
+are Python, sandboxed,
+
+00:01:34.515 --> 00:01:35.778 line:88% position:50% align:center
+with a timeout.
+
+00:01:35.778 --> 00:01:38.460 line:88% position:50% align:center
+The palette holds thirty-one node types,
+
+00:01:38.460 --> 00:01:41.702 line:88% position:50% align:center
+from agents and routers
+to human approvals,
+
+00:01:41.702 --> 00:01:44.416 line:88% position:50% align:center
+error boundaries and knowledge queries.
+
+00:01:46.621 --> 00:01:50.983 line:88% position:50% align:center
+Before anything runs, Validate
+checks the whole graph:
+
+00:01:50.983 --> 00:01:54.459 line:88% position:50% align:center
+every connection, every
+input, every setting.
+
+00:01:54.459 --> 00:01:57.715 line:88% position:50% align:center
+This version is published,
+so it is read-only.
+
+00:01:57.715 --> 00:02:00.866 line:88% position:50% align:center
+Any change Maya makes
+becomes a new version,
+
+00:02:00.866 --> 00:02:03.879 line:88% position:50% align:center
+and the old one stays exactly as it was.
+
+00:02:06.087 --> 00:02:07.090 line:88% position:50% align:center
+Now run it.
+
+00:02:07.090 --> 00:02:09.746 line:88% position:50% align:center
+The Run Monitor takes a real ticket:
+
+00:02:09.746 --> 00:02:14.017 line:88% position:50% align:center
+a forty-eight dollar refund for
+an item that arrived damaged.
+
+00:02:14.017 --> 00:02:16.413 line:88% position:50% align:center
+A worker picks the
+run up from the queue,
+
+00:02:16.413 --> 00:02:20.983 line:88% position:50% align:center
+and it completes: approved,
+eligible for automatic approval.
+
+00:02:20.983 --> 00:02:24.525 line:88% position:50% align:center
+Open the execution debugger
+and every step is there,
+
+00:02:24.525 --> 00:02:28.236 line:88% position:50% align:center
+with its inputs, its outputs
+and how long it took.
+
+00:02:28.236 --> 00:02:31.296 line:88% position:50% align:center
+Here, the account lookup
+returned the customer's tier:
+
+00:02:31.296 --> 00:02:32.272 line:88% position:50% align:center
+premium.
+
+00:02:32.272 --> 00:02:35.502 line:88% position:50% align:center
+And every run leaves an MLflow trace,
+
+00:02:35.502 --> 00:02:40.181 line:88% position:50% align:center
+listed in Observability beside
+every other agent and workflow run.
+
+00:02:42.587 --> 00:02:44.866 line:88% position:50% align:center
+Then the account service
+has a bad minute.
+
+00:02:44.866 --> 00:02:48.955 line:88% position:50% align:center
+Same workflow, next
+ticket, and the run fails.
+
+00:02:48.955 --> 00:02:51.429 line:88% position:50% align:center
+CALIBER pins it down automatically.
+
+00:02:51.429 --> 00:02:54.593 line:88% position:50% align:center
+Recovery diagnostics names
+the node that failed,
+
+00:02:54.593 --> 00:02:56.858 line:88% position:50% align:center
+decide, and the error:
+
+00:02:56.858 --> 00:02:59.502 line:88% position:50% align:center
+a missing key called tier.
+
+00:02:59.502 --> 00:03:03.733 line:88% position:50% align:center
+But the debugger shows the
+real cause, one step earlier.
+
+00:03:03.733 --> 00:03:06.858 line:88% position:50% align:center
+The account lookup got a five oh three:
+
+00:03:06.858 --> 00:03:08.759 line:88% position:50% align:center
+service unavailable.
+
+00:03:08.759 --> 00:03:10.882 line:88% position:50% align:center
+The lookup node didn't fail.
+
+00:03:10.882 --> 00:03:14.572 line:88% position:50% align:center
+It passed the bad response on,
+and decide tripped over it.
+
+00:03:16.974 --> 00:03:21.037 line:88% position:50% align:center
+Retry is one click, and
+CALIBER links the attempts,
+
+00:03:21.037 --> 00:03:23.146 line:88% position:50% align:center
+so you can see attempt two of two.
+
+00:03:23.146 --> 00:03:28.862 line:88% position:50% align:center
+It fails the same way, because a retry
+runs the same code on the same input.
+
+00:03:28.862 --> 00:03:31.180 line:88% position:50% align:center
+Retries help with a transient fault.
+
+00:03:31.180 --> 00:03:33.920 line:88% position:50% align:center
+This one is a fault in
+the workflow itself.
+
+00:03:36.087 --> 00:03:39.291 line:88% position:50% align:center
+So Maya writes the fix as version two.
+
+00:03:39.291 --> 00:03:42.116 line:88% position:50% align:center
+Compare versions shows
+exactly what changed:
+
+00:03:42.116 --> 00:03:43.392 line:88% position:50% align:center
+three nodes.
+
+00:03:43.392 --> 00:03:47.168 line:88% position:50% align:center
+Version two treats a
+failed lookup as data.
+
+00:03:47.168 --> 00:03:51.712 line:88% position:50% align:center
+When the account service is down,
+the ticket goes to manual review,
+
+00:03:51.712 --> 00:03:54.056 line:88% position:50% align:center
+with the upstream status attached.
+
+00:03:54.056 --> 00:03:56.517 line:88% position:50% align:center
+Run the same ticket on version two:
+
+00:03:56.517 --> 00:03:57.676 line:88% position:50% align:center
+completed,
+
+00:03:57.676 --> 00:04:02.507 line:88% position:50% align:center
+manual review, account lookup
+failed, upstream five oh three.
+
+00:04:02.507 --> 00:04:06.101 line:88% position:50% align:center
+From now on, an outage no
+longer crashes the run.
+
+00:04:06.101 --> 00:04:08.241 line:88% position:50% align:center
+It routes the ticket to a person.
+
+00:04:10.654 --> 00:04:14.274 line:88% position:50% align:center
+So what does CALIBER handle by
+itself, and when do you step in?
+
+00:04:14.274 --> 00:04:19.743 line:88% position:50% align:center
+By itself, it pins every failure
+to a node and keeps the trace.
+
+00:04:19.743 --> 00:04:22.907 line:88% position:50% align:center
+It re-runs a node that
+has a retry policy.
+
+00:04:22.907 --> 00:04:27.139 line:88% position:50% align:center
+An error boundary returns a
+fallback instead of failing the run.
+
+00:04:27.139 --> 00:04:31.435 line:88% position:50% align:center
+If a worker dies mid-run, the
+run goes back on the queue,
+
+00:04:31.435 --> 00:04:36.071 line:88% position:50% align:center
+and an HTTP call that already went
+out is replayed from the ledger,
+
+00:04:36.071 --> 00:04:37.646 line:88% position:50% align:center
+never sent twice.
+
+00:04:37.646 --> 00:04:42.503 line:88% position:50% align:center
+A person writes the fix, publishes
+it, and decides any rollback.
+
+00:04:42.503 --> 00:04:45.576 line:88% position:50% align:center
+You see all of it in the
+Run Monitor, Observability,
+
+00:04:45.576 --> 00:04:48.472 line:88% position:50% align:center
+the recovery console and the audit log.
+
+00:04:51.187 --> 00:04:53.492 line:88% position:50% align:center
+Problem two is the policy.
+
+00:04:53.492 --> 00:04:58.089 line:88% position:50% align:center
+Maya's team loads eleven policy
+documents into a knowledge base.
+
+00:04:58.089 --> 00:05:01.786 line:88% position:50% align:center
+CALIBER chunks them, embeds
+them with a local model,
+
+00:05:01.786 --> 00:05:06.214 line:88% position:50% align:center
+and builds an entity graph, and
+the build shows every stage.
+
+00:05:06.214 --> 00:05:09.117 line:88% position:50% align:center
+Now ask what agents get asked every day:
+
+00:05:09.117 --> 00:05:13.948 line:88% position:50% align:center
+a customer charged on February twentieth
+asked for a refund on March tenth.
+
+00:05:13.948 --> 00:05:15.654 line:88% position:50% align:center
+Are they inside the window?
+
+00:05:15.654 --> 00:05:19.339 line:88% position:50% align:center
+In hybrid mode, keyword
+and vector search together,
+
+00:05:19.339 --> 00:05:22.242 line:88% position:50% align:center
+Claude answers only
+from the retrieved text:
+
+00:05:22.242 --> 00:05:23.142 line:88% position:50% align:center
+no.
+
+00:05:23.023 --> 00:05:28.479 line:88% position:50% align:center
+The charge came before March first, so
+the old fourteen-day window applies.
+
+00:05:28.479 --> 00:05:31.076 line:88% position:50% align:center
+And every claim cites its source.
+
+00:05:33.787 --> 00:05:36.470 line:88% position:50% align:center
+GraphRAG adds relationships.
+
+00:05:36.470 --> 00:05:41.470 line:88% position:50% align:center
+CALIBER extracts the entities in every
+chunk and links the ones that appear
+
+00:05:41.470 --> 00:05:44.360 line:88% position:50% align:center
+together, and you can
+inspect that graph.
+
+00:05:44.360 --> 00:05:49.217 line:88% position:50% align:center
+Graph retrieval expands from the
+question's entities to connected chunks.
+
+00:05:49.217 --> 00:05:53.241 line:88% position:50% align:center
+That pays off when an answer spans
+linked facts across documents,
+
+00:05:53.241 --> 00:05:57.772 line:88% position:50% align:center
+like every system, team and
+policy one incident touches.
+
+00:05:57.772 --> 00:06:01.196 line:88% position:50% align:center
+Ask the same refund question
+in graph hybrid mode,
+
+00:06:01.196 --> 00:06:05.871 line:88% position:50% align:center
+though, and the citations drift
+to data retention and remote work.
+
+00:06:05.871 --> 00:06:10.498 line:88% position:50% align:center
+On short policy text, generic
+entities connect everything.
+
+00:06:12.921 --> 00:06:14.509 line:88% position:50% align:center
+So don't choose by name.
+
+00:06:14.509 --> 00:06:15.409 line:88% position:50% align:center
+Measure.
+
+00:06:15.395 --> 00:06:20.486 line:88% position:50% align:center
+Calibrate runs forty-one questions
+with known sources against each mode.
+
+00:06:20.486 --> 00:06:21.749 line:88% position:50% align:center
+On this corpus,
+
+00:06:21.749 --> 00:06:26.449 line:88% position:50% align:center
+dense and hybrid both find the right
+document in the top three for every
+
+00:06:26.449 --> 00:06:29.405 line:88% position:50% align:center
+question, and hybrid ranks it highest.
+
+00:06:29.405 --> 00:06:32.621 line:88% position:50% align:center
+Graph hybrid recalls
+eighty-seven percent.
+
+00:06:32.621 --> 00:06:35.160 line:88% position:50% align:center
+So the support workflow uses hybrid,
+
+00:06:35.160 --> 00:06:39.288 line:88% position:50% align:center
+and a knowledge query node pins that
+choice into the workflow's version.
+
+00:06:39.288 --> 00:06:43.637 line:88% position:50% align:center
+Reach for graph retrieval when your
+questions follow relationships,
+
+00:06:43.637 --> 00:06:45.739 line:88% position:50% align:center
+and let calibration confirm it.
+
+00:06:48.441 --> 00:06:49.886 line:88% position:50% align:center
+Models change too.
+
+00:06:49.886 --> 00:06:56.814 line:88% position:50% align:center
+The LLM Gateway page shows the MLflow
+AI Gateway CALIBER is connected to.
+
+00:06:56.814 --> 00:06:59.379 line:88% position:50% align:center
+Each endpoint is a stable name,
+
+00:06:59.379 --> 00:07:03.650 line:88% position:50% align:center
+like chat anthropic, mapped
+to a provider and a model,
+
+00:07:03.650 --> 00:07:05.889 line:88% position:50% align:center
+here Claude Sonnet five point five.
+
+00:07:05.889 --> 00:07:10.420 line:88% position:50% align:center
+Routing is opt-in: point CALIBER's
+model calls at the gateway,
+
+00:07:10.420 --> 00:07:12.386 line:88% position:50% align:center
+and workflow agents call the name,
+
+00:07:12.386 --> 00:07:15.824 line:88% position:50% align:center
+so swapping the model behind
+it is a configuration change,
+
+00:07:15.824 --> 00:07:19.144 line:88% position:50% align:center
+not a code change, and provider
+keys stay in the gateway.
+
+00:07:19.144 --> 00:07:22.230 line:88% position:50% align:center
+Pricing turns tokens into cost:
+
+00:07:22.230 --> 00:07:26.202 line:88% position:50% align:center
+add a price for Claude Sonnet,
+and Usage reports requests,
+
+00:07:26.202 --> 00:07:31.142 line:88% position:50% align:center
+errors, latency, tokens and
+spend from CALIBER's traces.
+
+00:07:33.554 --> 00:07:39.427 line:88% position:50% align:center
+Problem three is change itself, and
+the fastest changes now come from AI.
+
+00:07:39.427 --> 00:07:44.765 line:88% position:50% align:center
+Maya's team needs a reusable
+refund-eligibility tool for its agents.
+
+00:07:44.765 --> 00:07:47.955 line:88% position:50% align:center
 Instead of writing it
-by hand, we ask Aria,
+by hand, they ask Aria,
 
-00:00:49.792 --> 00:00:53.279 line:88% position:50% align:center
+00:07:47.955 --> 00:07:51.419 line:88% position:50% align:center
 CALIBER's built-in copilot,
 running here on Claude.
 
-00:00:54.483 --> 00:00:58.583 line:88% position:50% align:center
-At the first level, Ask first,
-Aria writes the tool's code,
+00:07:51.419 --> 00:07:55.377 line:88% position:50% align:center
+At the first level, Ask
+first, Aria writes the code,
 
-00:00:58.583 --> 00:01:02.183 line:88% position:50% align:center
-its schema and its test
-cases, and stops at a draft.
+00:07:55.377 --> 00:07:58.481 line:88% position:50% align:center
+the schema and the tests,
+and stops at a draft.
 
-00:01:02.183 --> 00:01:05.346 line:88% position:50% align:center
-Every gate after that
-is yours: validate,
+00:07:59.674 --> 00:08:01.510 line:88% position:50% align:center
+Switch to Approve for me,
 
-00:01:05.346 --> 00:01:08.233 line:88% position:50% align:center
-test, approve and publish.
+00:08:01.510 --> 00:08:06.367 line:88% position:50% align:center
+and Aria validates the draft
+and runs its tests in a sandbox,
 
-00:01:09.417 --> 00:01:14.004 line:88% position:50% align:center
-Switch to Approve for me, and
-Aria does the safe work itself.
+00:08:06.367 --> 00:08:08.971 line:88% position:50% align:center
+a separate process with hard limits.
 
-00:01:14.004 --> 00:01:18.104 line:88% position:50% align:center
-It validates the draft and
-runs its tests in a sandbox,
+00:08:08.971 --> 00:08:10.365 line:88% position:50% align:center
+It stops at tested.
 
-00:01:18.104 --> 00:01:22.604 line:88% position:50% align:center
-a separate process with hard
-time, memory and output limits.
-
-00:01:22.604 --> 00:01:24.067 line:88% position:50% align:center
-Then it stops at tested.
-
-00:01:24.067 --> 00:01:27.004 line:88% position:50% align:center
+00:08:10.365 --> 00:08:14.289 line:88% position:50% align:center
 Approving and publishing
-still wait for you.
+still wait for a person.
 
-00:01:28.171 --> 00:01:31.083 line:88% position:50% align:center
-Agent review adds a second identity.
+00:08:15.474 --> 00:08:19.732 line:88% position:50% align:center
+Agent review adds a second
+identity: a reviewer agent,
 
-00:01:31.083 --> 00:01:35.433 line:88% position:50% align:center
-A reviewer agent, with approver rights
-but none of Aria's conversation,
+00:08:19.732 --> 00:08:23.053 line:88% position:50% align:center
+with approver rights and
+none of Aria's conversation,
 
-00:01:35.433 --> 00:01:38.621 line:88% position:50% align:center
+00:08:23.053 --> 00:08:26.347 line:88% position:50% align:center
 checks the exact draft
 and its test results.
 
-00:01:38.621 --> 00:01:41.108 line:88% position:50% align:center
-Its decision is bound
-to the draft's content,
+00:08:26.347 --> 00:08:28.547 line:88% position:50% align:center
+Any edit voids its decision.
 
-00:01:41.108 --> 00:01:42.883 line:88% position:50% align:center
-so any edit voids it.
+00:08:28.547 --> 00:08:30.623 line:88% position:50% align:center
+A person still publishes.
 
-00:01:42.883 --> 00:01:45.683 line:88% position:50% align:center
-A person still decides to publish.
+00:08:31.854 --> 00:08:36.346 line:88% position:50% align:center
+At Full autonomy, a separate
+release identity publishes.
 
-00:01:46.883 --> 00:01:52.308 line:88% position:50% align:center
-At Full autonomy, a separate release
-identity publishes the approved draft.
+00:08:36.346 --> 00:08:40.318 line:88% position:50% align:center
+Author, reviewer and publisher
+are three identities,
 
-00:01:52.308 --> 00:01:56.171 line:88% position:50% align:center
-Three identities: author,
-reviewer and publisher,
-
-00:01:56.171 --> 00:01:58.121 line:88% position:50% align:center
-each with only the rights it needs,
-
-00:01:58.121 --> 00:02:02.483 line:88% position:50% align:center
+00:08:40.318 --> 00:08:45.148 line:88% position:50% align:center
 and the review and the publish each land
 in the audit log under their own name.
 
-00:02:02.483 --> 00:02:07.133 line:88% position:50% align:center
+00:08:45.148 --> 00:08:49.966 line:88% position:50% align:center
 Even here, the model can never
 call approve or publish itself.
 
-00:02:08.317 --> 00:02:10.404 line:88% position:50% align:center
-So autonomy is a dial,
+00:08:49.966 --> 00:08:51.971 line:88% position:50% align:center
+Autonomy is a dial,
 
-00:02:10.404 --> 00:02:11.942 line:88% position:50% align:center
-not a leap of faith.
+00:08:51.971 --> 00:08:55.844 line:88% position:50% align:center
+and the agent levels stay off
+until you name those identities.
 
-00:02:11.942 --> 00:02:14.854 line:88% position:50% align:center
-You choose how far each draft may go,
+00:08:58.041 --> 00:09:01.986 line:88% position:50% align:center
+Everything you've seen
+in the UI is also an API.
 
-00:02:14.854 --> 00:02:18.804 line:88% position:50% align:center
-and the two agent levels stay switched
-off until you name the identities that
+00:09:01.986 --> 00:09:05.385 line:88% position:50% align:center
+The CALIBER SDK is a
+typed Python client,
 
-00:02:18.804 --> 00:02:20.204 line:88% position:50% align:center
-make them safe.
+00:09:05.385 --> 00:09:09.825 line:88% position:50% align:center
+with no server dependencies,
+for services and CI jobs.
 
-00:02:21.383 --> 00:02:25.483 line:88% position:50% align:center
-The result: a new tool in
-the registry, version one,
+00:09:09.825 --> 00:09:12.208 line:88% position:50% align:center
+This script finds refund intake,
 
-00:02:25.483 --> 00:02:29.133 line:88% position:50% align:center
-owned by the release identity
-rather than by any person.
+00:09:12.208 --> 00:09:15.567 line:88% position:50% align:center
+submits the ticket that failed
+earlier to the newest version,
 
-00:02:29.133 --> 00:02:30.933 line:88% position:50% align:center
-Prompts get the strongest loop.
+00:09:15.567 --> 00:09:17.624 line:88% position:50% align:center
+and waits: completed,
 
-00:02:30.933 --> 00:02:32.696 line:88% position:50% align:center
-Evaluate on a test set,
+00:09:17.624 --> 00:09:18.809 line:88% position:50% align:center
+manual review.
 
-00:02:32.696 --> 00:02:37.921 line:88% position:50% align:center
-let an optimizer such as GEPA or
-DSPy propose a better version,
+00:09:18.809 --> 00:09:23.575 line:88% position:50% align:center
+The SDK retries only safe
+reads, never a write,
 
-00:02:37.921 --> 00:02:39.308 line:88% position:50% align:center
-check it for regressions,
+00:09:23.575 --> 00:09:26.908 line:88% position:50% align:center
+and run submission takes
+an idempotency key.
 
-00:02:39.308 --> 00:02:44.221 line:88% position:50% align:center
-and move the live MLflow alias
-only when a person clicks Apply.
+00:09:26.908 --> 00:09:31.947 line:88% position:50% align:center
+caliberctl, the CLI built on it,
+makes exit codes the interface.
 
-00:02:44.221 --> 00:02:46.321 line:88% position:50% align:center
-Rolling back is one more click.
+00:09:31.947 --> 00:09:34.213 line:88% position:50% align:center
+Three means a person has to act.
 
-00:02:47.471 --> 00:02:50.446 line:88% position:50% align:center
-Under the hood, CALIBER
-keeps two layers apart.
+00:09:34.213 --> 00:09:36.575 line:88% position:50% align:center
+Four means a quality gate said no.
 
-00:02:50.446 --> 00:02:53.608 line:88% position:50% align:center
-The service layer is
-established open source:
+00:09:39.254 --> 00:09:43.811 line:88% position:50% align:center
+How does this fit with LangGraph
+or the OpenAI Agents SDK?
 
-00:02:53.608 --> 00:02:57.358 line:88% position:50% align:center
-MLflow for the prompt registry,
-traces and evaluation,
+00:09:43.811 --> 00:09:47.080 line:88% position:50% align:center
+Both are open-source
+libraries for building agents.
 
-00:02:57.358 --> 00:02:59.346 line:88% position:50% align:center
-PostgreSQL for state,
+00:09:47.080 --> 00:09:50.647 line:88% position:50% align:center
+LangGraph gives you a stateful
+graph with checkpoints,
 
-00:02:59.346 --> 00:03:03.358 line:88% position:50% align:center
-S3-compatible storage
-such as MinIO for files,
+00:09:50.647 --> 00:09:54.176 line:88% position:50% align:center
+interrupts and replay, so
+a failed run can resume.
 
-00:03:03.358 --> 00:03:06.608 line:88% position:50% align:center
-NATS for run events, and the
-model providers you choose.
+00:09:54.176 --> 00:09:58.603 line:88% position:50% align:center
+The Agents SDK gives you
+agents, tools, handoffs,
 
-00:03:06.608 --> 00:03:10.258 line:88% position:50% align:center
-CALIBER is the control plane
-on top: the registries,
+00:09:58.603 --> 00:10:03.746 line:88% position:50% align:center
+guardrails, sessions and tracing, and
+can pause a run for a tool approval.
 
-00:03:10.258 --> 00:03:14.958 line:88% position:50% align:center
-the run queue and workflow runtime,
-evaluation and calibration,
+00:10:03.746 --> 00:10:06.298 line:88% position:50% align:center
+They govern what happens inside a run.
 
-00:03:14.958 --> 00:03:18.908 line:88% position:50% align:center
-approvals, roles and the
-audit trail, and Aria.
+00:10:06.298 --> 00:10:10.452 line:88% position:50% align:center
+CALIBER works one layer up: it
+governs changes to the prompts,
 
-00:03:18.908 --> 00:03:23.958 line:88% position:50% align:center
-It talks to MLflow only over
-HTTP and keeps its own database.
+00:10:10.452 --> 00:10:13.707 line:88% position:50% align:center
+tools, workflows and
+knowledge an agent uses,
 
-00:03:23.958 --> 00:03:27.958 line:88% position:50% align:center
-So each layer has one owner
-and its own failure domain,
+00:10:13.707 --> 00:10:16.142 line:88% position:50% align:center
+with evaluation, approval,
 
-00:03:27.958 --> 00:03:30.283 line:88% position:50% align:center
-you can upgrade or swap a component,
+00:10:16.142 --> 00:10:17.627 line:88% position:50% align:center
+audit and rollback.
 
-00:03:30.283 --> 00:03:32.521 line:88% position:50% align:center
-and your data stays on
-infrastructure you run.
+00:10:17.627 --> 00:10:20.504 line:88% position:50% align:center
+LangChain covers that
+layer with LangSmith,
 
-00:03:33.696 --> 00:03:37.746 line:88% position:50% align:center
-Beyond drafting, Aria works
-beside you across the app.
+00:10:20.504 --> 00:10:22.041 line:88% position:50% align:center
+its commercial platform.
 
-00:03:37.746 --> 00:03:41.658 line:88% position:50% align:center
-In Chat it answers questions
-about your live registry and runs.
+00:10:22.041 --> 00:10:27.822 line:88% position:50% align:center
+OpenAI shut down its hosted prompt
+objects and evals on November thirtieth,
 
-00:03:41.658 --> 00:03:45.133 line:88% position:50% align:center
-In Plan it outlines a change
-before anything is written.
+00:10:27.822 --> 00:10:31.155 line:88% position:50% align:center
+and now tells teams to version
+prompts in their own repo,
 
-00:03:45.133 --> 00:03:48.958 line:88% position:50% align:center
-It can read a run's trace
-and run quick evaluations,
+00:10:31.155 --> 00:10:33.473 line:88% position:50% align:center
+with review and evals.
 
-00:03:48.958 --> 00:03:51.996 line:88% position:50% align:center
-and every turn is bounded
-to eight tool steps,
+00:10:33.473 --> 00:10:34.710 line:88% position:50% align:center
+So combine them.
 
-00:03:51.996 --> 00:03:53.883 line:88% position:50% align:center
-with each call it makes recorded.
+00:10:34.710 --> 00:10:40.726 line:88% position:50% align:center
+Keep your runtime, and let CALIBER decide
+which version of each asset goes live.
 
-00:03:55.050 --> 00:03:57.250 line:88% position:50% align:center
-How does this compare
-with tools you may know?
+00:10:40.726 --> 00:10:47.007 line:88% position:50% align:center
+CALIBER's own workflow runtime can
+already run agent steps on the Agents SDK.
 
-00:03:57.250 --> 00:04:00.238 line:88% position:50% align:center
-Langfuse has prompt
-labels and evaluations,
+00:10:49.721 --> 00:10:50.867 line:88% position:50% align:center
+Back to Maya.
 
-00:04:00.238 --> 00:04:05.013 line:88% position:50% align:center
-but its own guide says approval workflows
-for prompt promotion aren't built in,
+00:10:50.867 --> 00:10:53.510 line:88% position:50% align:center
+The account service
+still has bad minutes,
 
-00:04:05.013 --> 00:04:08.600 line:88% position:50% align:center
-so teams wire CI and label
-permissions together.
+00:10:53.510 --> 00:10:58.653 line:88% position:50% align:center
+but now a failed lookup becomes a manual
+review with the evidence attached,
 
-00:04:08.600 --> 00:04:12.025 line:88% position:50% align:center
-In CALIBER, that gate is built in:
+00:10:58.653 --> 00:11:02.533 line:88% position:50% align:center
+and every failure is pinned
+to a node, in a trace.
 
-00:04:12.025 --> 00:04:15.050 line:88% position:50% align:center
-a regression check, then
-a person clicks Apply.
+00:11:02.533 --> 00:11:05.515 line:88% position:50% align:center
+Policy questions are answered
+from the current policy,
 
-00:04:15.050 --> 00:04:19.062 line:88% position:50% align:center
-LangSmith promotes a prompt to
-production from a confirm dialog;
+00:11:05.515 --> 00:11:09.851 line:88% position:50% align:center
+with citations, using the
+retrieval mode the numbers chose.
 
-00:04:19.062 --> 00:04:21.838 line:88% position:50% align:center
-running an evaluation
-first is up to you,
+00:11:09.851 --> 00:11:14.981 line:88% position:50% align:center
+New tools arrive through Aria, at the
+level of autonomy the team picked.
 
-00:04:21.838 --> 00:04:24.438 line:88% position:50% align:center
-and self-hosting is
-an Enterprise add-on.
+00:11:14.981 --> 00:11:18.822 line:88% position:50% align:center
+And every change is
+versioned, reviewed, audited,
 
-00:04:24.438 --> 00:04:27.275 line:88% position:50% align:center
-CALIBER checks before
-anything is promoted,
+00:11:18.822 --> 00:11:20.723 line:88% position:50% align:center
+and one step from rollback.
 
-00:04:27.275 --> 00:04:31.112 line:88% position:50% align:center
-and it's Apache-licensed,
-so you can host it yourself,
+00:11:20.723 --> 00:11:23.887 line:88% position:50% align:center
+That's what Maya's team
+can now build, run,
 
-00:04:31.112 --> 00:04:34.013 line:88% position:50% align:center
-next to your MLflow, for free.
+00:11:23.887 --> 00:11:25.598 line:88% position:50% align:center
+and recover with CALIBER.
 
-00:04:35.196 --> 00:04:38.158 line:88% position:50% align:center
-Here's exactly what the
-alpha gives you today.
-
-00:04:38.158 --> 00:04:41.196 line:88% position:50% align:center
-On by default: the
-prompt loop, the tool,
-
-00:04:41.196 --> 00:04:43.846 line:88% position:50% align:center
-skill, workflow and
-knowledge registries,
-
-00:04:43.846 --> 00:04:47.746 line:88% position:50% align:center
-approvals with roles and
-an audit log, and Aria.
-
-00:04:47.746 --> 00:04:51.196 line:88% position:50% align:center
-With configuration: the
-two agent approval modes,
-
-00:04:51.196 --> 00:04:55.333 line:88% position:50% align:center
-two-person Apply, and a reference
-profile that adds governed runs,
-
-00:04:55.333 --> 00:04:57.671 line:88% position:50% align:center
-evidence export and replay.
-
-00:04:57.671 --> 00:04:59.871 line:88% position:50% align:center
-Still preview or planned:
-
-00:04:59.871 --> 00:05:04.771 line:88% position:50% align:center
-MCP and OpenAPI integrations,
-a container sandbox for tools,
-
-00:05:04.771 --> 00:05:06.508 line:88% position:50% align:center
-and single sign-on.
-
-00:05:06.508 --> 00:05:10.671 line:88% position:50% align:center
-The release notes list every item,
-and the setting that turns it on.
-
-00:05:11.850 --> 00:05:15.400 line:88% position:50% align:center
+00:11:28.321 --> 00:11:31.472 line:88% position:50% align:center
 To try it, clone the
-repo, add your OpenAI key,
+repo, add a model key,
 
-00:05:15.400 --> 00:05:17.438 line:88% position:50% align:center
+00:11:31.472 --> 00:11:33.946 line:88% position:50% align:center
 and run ./start.sh.
 
-00:05:17.438 --> 00:05:20.463 line:88% position:50% align:center
+00:11:33.946 --> 00:11:37.084 line:88% position:50% align:center
 One script brings up the
 whole stack on your laptop,
 
-00:05:20.463 --> 00:05:23.788 line:88% position:50% align:center
-and the walkthrough and twenty-one
-hands-on labs take it from there.
+00:11:37.084 --> 00:11:39.558 line:88% position:50% align:center
+and the walkthrough and
+twenty-one hands-on labs,
 
-00:05:23.788 --> 00:05:27.088 line:88% position:50% align:center
-Try it, break it, and
-tell us what you find.
+00:11:39.558 --> 00:11:43.105 line:88% position:50% align:center
+including the two this story
+came from, take it from there.

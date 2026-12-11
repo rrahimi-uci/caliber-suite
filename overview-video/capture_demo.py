@@ -25,6 +25,7 @@ import argparse
 import asyncio
 import base64
 import json
+import os
 import re
 import subprocess
 import sys
@@ -33,10 +34,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 FOOTAGE = ROOT / "footage"
-VIEWPORT = {"width": 1280, "height": 720}
+VIEWPORT = {"width": 1280, "height": 720}  # the Aria clips
+WIDE = {"width": 1440, "height": 810}  # the workflow, knowledge and gateway clips: more of the page, same 16:9
 SCALE = 2  # device pixels per CSS pixel
 FPS = 30
 FAST = 8.0  # speed-up applied while waiting for the model
+SNAPSHOTS = os.environ.get("CAPTURE_SNAPSHOTS")  # optional directory for a still at every mark
 
 REQUEST = (
     "Build a tool called refund_eligibility. Input: order_date and request_date (ISO dates) and item_opened "
@@ -66,8 +69,8 @@ class Recorder:
         self.cdp.on("Page.screencastFrame", on_frame)
         await self.cdp.send(
             "Page.startScreencast",
-            {"format": "jpeg", "quality": 92, "maxWidth": VIEWPORT["width"] * SCALE,
-             "maxHeight": VIEWPORT["height"] * SCALE, "everyNthFrame": 1},
+            {"format": "jpeg", "quality": 92, "maxWidth": self.page.viewport_size["width"] * SCALE,
+             "maxHeight": self.page.viewport_size["height"] * SCALE, "everyNthFrame": 1},
         )
         self.t0 = time.time()
         await self.page.wait_for_timeout(300)
@@ -75,6 +78,8 @@ class Recorder:
 
     def mark(self, label: str) -> None:
         self.marks[label] = time.time()
+        if SNAPSHOTS:  # a still per mark, to review framing without scrubbing the clip
+            asyncio.ensure_future(self.page.screenshot(path=str(Path(SNAPSHOTS) / f"{self.name}-{label}.png")))
 
     async def wait_fast(self, condition, timeout: float = 240.0) -> None:
         """Wait for an async condition, fast-forwarding the wait in the clip."""
@@ -350,6 +355,395 @@ async def clip_prompt_loop(page, base: str) -> None:
         await page.wait_for_timeout(4500)
 
 
+# --------------------------------------------------------------------------- the refund story (seed_demo.py)
+
+LAB09_TICKETS = ROOT.parent / "docs-site/cookbooks/09-workflow-debugger-self-healing-lab/assets/dataset/failing-inputs.jsonl"
+KB_QUESTION = (
+    "A customer was charged on 20 February 2026 and asked for a refund on 10 March. Are they inside the refund window?"
+)
+
+
+def ticket(ticket_id: str) -> str:
+    for line in LAB09_TICKETS.read_text().splitlines():
+        row = json.loads(line) if line.strip() else None
+        if row and row["id"] == ticket_id:
+            return row["input"]["payload"]
+    raise KeyError(ticket_id)
+
+
+async def api(page, base: str, path: str):
+    r = await page.context.request.get(base.rsplit("/caliber", 1)[0] + "/ajax-api/2.0/mlflow/caliber" + path)
+    if not r.ok:
+        raise RuntimeError(f"GET {path}: {r.status}")
+    return (await r.json()).get("data")
+
+
+async def refund_intake(page, base: str) -> tuple[str, str, str]:
+    """The seeded workflow's id and its version 1 and version 2 ids."""
+    data = await api(page, base, "/workflows")
+    items = data if isinstance(data, list) else data.get("items") or data.get("workflows") or []
+    wf = next(w for w in items if w["name"] == "refund-intake")["workflow_id"]
+    data = await api(page, base, f"/workflows/{wf}/versions")
+    versions = data if isinstance(data, list) else data.get("items") or data.get("versions") or []
+    by_number = {v["version_number"]: v["version_id"] for v in versions}
+    return wf, by_number[1], by_number[2]
+
+
+async def tidy(page) -> None:
+    """Dismiss the simulated-provider notice (it says the workflow LLM is simulated; these clips use none) and
+    collapse the sidebar so the page has room."""
+    dismiss = page.get_by_role("button", name="Dismiss")
+    if await dismiss.count():
+        await dismiss.first.click()
+    collapse = page.get_by_role("button", name="Collapse sidebar")
+    if await collapse.count():
+        await collapse.click()
+    await page.wait_for_timeout(500)
+
+
+async def into_view(page, locator, block: str = "center", settle: int = 900) -> None:
+    await locator.evaluate(f"e => e.scrollIntoView({{behavior: 'smooth', block: '{block}'}})")
+    await page.wait_for_timeout(settle)
+
+
+async def select_node(page, node: str) -> None:
+    await page.get_by_test_id(f"wf-node-{node}").click()
+    await page.wait_for_timeout(700)
+
+
+async def type_into(locator, text: str, cps: float = 220.0) -> None:
+    await locator.click()
+    await locator.press_sequentially(text, delay=1000 / cps)
+
+
+async def run_ticket(page, rec, ticket_id: str) -> str:
+    """Paste a ticket into the open Run Monitor, run it, and wait for the run to finish; returns its status."""
+    box = page.get_by_test_id("run-input")
+    await box.fill("")
+    await type_into(box, ticket(ticket_id), cps=320)
+    await page.wait_for_timeout(700)
+    await page.get_by_test_id("run-execute").click()
+    badge = page.get_by_test_id("run-status-badge")
+
+    async def finished() -> bool:
+        return await badge.count() > 0 and await badge.get_attribute("data-status") in ("completed", "failed")
+
+    # Runs take a second or two: wait in real time so the queued → running → finished change is visible.
+    start = time.time()
+    while not await finished():
+        if time.time() - start > 120:
+            raise TimeoutError(f"run of {ticket_id} did not finish")
+        await asyncio.sleep(0.25)
+    return await badge.get_attribute("data-status")
+
+
+async def fold_panels(page) -> None:
+    """Fold the component palette and the inspector, so the canvas and the Run Monitor over it get the full width."""
+    for name in ("Collapse Palette", "Collapse Inspector"):
+        button = page.get_by_role("button", name=name)
+        if await button.count():
+            await button.first.click()
+    await page.wait_for_timeout(1200)
+
+
+async def open_editor(page, base: str, wf: str, version: str) -> None:
+    await page.goto(f"{base}/workflows/{wf}/editor/{version}")
+    await page.get_by_test_id("wf-node-lookup").wait_for()
+    await tidy(page)
+    await fold_panels(page)
+    await page.wait_for_timeout(300)
+
+
+async def clip_build(page, base: str) -> None:
+    """Workflow Studio: the graph, the inspector on the HTTP and Python nodes, the palette, Validate."""
+    wf, v1, _ = await refund_intake(page, base)
+    await open_editor(page, base, wf, v1)  # palette and inspector folded: the canvas fits the graph to the full width
+    await page.wait_for_timeout(300)
+    async with Recorder(page, "build") as rec:
+        rec.mark("graph")
+        await page.wait_for_timeout(5000)
+        await page.get_by_role("button", name=re.compile("Expand Inspector")).click()
+        await page.wait_for_timeout(600)
+        await select_node(page, "lookup")
+        await into_view(page, page.get_by_test_id("inspector-api-url"))
+        rec.mark("lookup")
+        await page.wait_for_timeout(5000)
+        await select_node(page, "decide")
+        await into_view(page, page.get_by_test_id("inspector-python-code"), block="start")
+        rec.mark("decide")
+        await page.wait_for_timeout(5500)
+        await page.get_by_role("button", name=re.compile("Expand Palette")).click()
+        await page.wait_for_timeout(1200)
+        rec.mark("palette")
+        palette = await page.get_by_placeholder(re.compile(r"^Search components")).bounding_box()
+        await page.mouse.move(palette["x"] + palette["width"] / 2, palette["y"] + 260)
+        for _ in range(12):
+            await page.mouse.wheel(0, 140)
+            await page.wait_for_timeout(260)
+        await page.wait_for_timeout(2500)
+        await page.get_by_test_id("editor-validate").click()
+        await page.get_by_test_id("editor-message").get_by_text("Valid.").wait_for(timeout=15000)
+        rec.mark("valid")
+        await page.wait_for_timeout(4500)
+        rec.mark("readonly")
+        await page.wait_for_timeout(4500)
+
+
+async def newest_run(page, base: str, wf: str) -> dict:
+    data = await api(page, base, f"/workflows/{wf}/runs")
+    items = data if isinstance(data, list) else data.get("items") or data.get("runs") or []
+    return items[0]
+
+
+async def open_run(page, base: str, wf: str, run_id: str) -> None:
+    """The run's own page (the Run Monitor's "Open link"): diagnostics, debugger and lineage at full width."""
+    await page.goto(f"{base}/workflows/{wf}?tab=runs&run={run_id}")
+    await page.get_by_test_id("run-recovery-section").wait_for()
+    await tidy(page)
+    await page.wait_for_timeout(800)
+
+
+async def debugger_step(page, rec, step: str, before: str, after: str, hold: int = 2500) -> None:
+    """Scroll to the execution debugger (mark ``before``), then open one step's detail (mark ``after``)."""
+    debugger = page.get_by_test_id("workflow-run-debugger")
+    await into_view(page, debugger, block="start")
+    rec.mark(before)
+    await page.wait_for_timeout(hold)
+    await debugger.get_by_role("button", name=re.compile(rf"\b{step}\b")).first.click()
+    await page.wait_for_timeout(900)
+    await into_view(page, page.get_by_test_id("workflow-run-step-detail"), block="center")
+    rec.mark(after)
+
+
+async def clip_run(page, base: str) -> None:
+    """A healthy ticket: Run Monitor and the result, then the run's page: the debugger's lookup step; then the
+    trace in Observability."""
+    wf, v1, _ = await refund_intake(page, base)
+    await open_editor(page, base, wf, v1)
+    async with Recorder(page, "run") as rec:
+        await page.wait_for_timeout(800)
+        await page.get_by_test_id("editor-run-monitor").click()
+        await page.wait_for_timeout(1200)
+        rec.mark("monitor")
+        await run_ticket(page, rec, "F01")
+        rec.mark("done")
+        await page.wait_for_timeout(1500)
+        await into_view(page, page.get_by_test_id("run-output"))
+        rec.mark("output")
+        await page.wait_for_timeout(4000)
+        run = await newest_run(page, base, wf)
+        await open_run(page, base, wf, run["workflow_run_id"])
+        await debugger_step(page, rec, "lookup", "debugger", "lookup", hold=4000)
+        await page.wait_for_timeout(6000)
+        await page.goto(f"{base}/observability")
+        await page.get_by_test_id("observability-trace-row").first.wait_for()
+        await tidy(page)
+        rec.mark("observability")
+        await page.wait_for_timeout(1800)
+        await page.get_by_test_id("observability-trace-row").first.click()
+        await page.wait_for_timeout(1500)
+        rec.mark("trace")
+        await page.wait_for_timeout(4500)
+
+
+async def clip_fail(page, base: str) -> None:
+    """The account service answers 503: the run fails at decide. On the run's page: diagnostics, then the cause in
+    the debugger, then a retry that fails the same way (the retry scene starts at the mark ``retry``)."""
+    wf, v1, _ = await refund_intake(page, base)
+    await open_editor(page, base, wf, v1)
+    await page.get_by_test_id("editor-run-monitor").click()
+    await page.wait_for_timeout(1000)
+    async with Recorder(page, "fail") as rec:
+        await page.wait_for_timeout(800)
+        rec.mark("ticket")
+        status = await run_ticket(page, rec, "F32")
+        if status != "failed":
+            raise RuntimeError(f"F32 on v1 should fail, it is {status}")
+        rec.mark("failed")
+        await page.wait_for_timeout(2500)
+        first = (await newest_run(page, base, wf))["workflow_run_id"]
+        await open_run(page, base, wf, first)
+        await into_view(page, page.get_by_test_id("run-recovery-section"), block="start")
+        rec.mark("diagnostics")
+        await page.wait_for_timeout(6000)
+        await debugger_step(page, rec, "lookup", "debugger", "cause")
+        await page.wait_for_timeout(7000)
+        # Retry: a new run of the same version and input, linked to the first.
+        await into_view(page, page.get_by_test_id("run-retry"), block="center", settle=600)
+        rec.mark("retry")
+        await page.wait_for_timeout(1500)
+        await page.get_by_test_id("run-retry").click()
+        start = time.time()
+        while True:
+            newest = await newest_run(page, base, wf)
+            if newest["workflow_run_id"] != first and newest["status"] in ("failed", "completed"):
+                break
+            if time.time() - start > 120:
+                raise TimeoutError("retry did not finish")
+            await asyncio.sleep(0.5)
+        await page.wait_for_timeout(1500)
+        await open_run(page, base, wf, newest["workflow_run_id"])
+        await into_view(page, page.get_by_test_id("run-lineage-section"), block="start")
+        rec.mark("lineage")
+        await page.wait_for_timeout(6500)
+
+
+async def clip_fix(page, base: str) -> None:
+    """Compare v1 and v2, then the same ticket on v2: completed, manual review, upstream 503."""
+    wf, v1, v2 = await refund_intake(page, base)
+    await page.goto(f"{base}/workflows/{wf}?tab=versions")
+    await page.get_by_test_id("versions-table").wait_for()
+    await tidy(page)
+    async with Recorder(page, "fix") as rec:
+        await page.wait_for_timeout(1500)
+        await into_view(page, page.get_by_test_id("version-diff-panel"), block="center")
+        await page.get_by_test_id("version-diff-base").select_option(v1)
+        await page.wait_for_timeout(700)
+        await page.get_by_test_id("version-diff-other").select_option(v2)
+        await page.wait_for_timeout(1800)
+        await into_view(page, page.get_by_test_id("version-diff-panel"), block="start")
+        rec.mark("compare")
+        await page.wait_for_timeout(6500)
+        await open_editor(page, base, wf, v2)
+        await page.get_by_test_id("editor-run-monitor").click()
+        await page.wait_for_timeout(1200)
+        rec.mark("v2")
+        status = await run_ticket(page, rec, "F32")
+        if status != "completed":
+            raise RuntimeError(f"F32 on v2 should complete, it is {status}")
+        await page.wait_for_timeout(1200)
+        await into_view(page, page.get_by_test_id("run-output"))
+        rec.mark("fixed")
+        await page.wait_for_timeout(7000)
+
+
+async def open_kb(page, base: str) -> None:
+    await page.goto(f"{base}/knowledge-bases")
+    await page.get_by_text("Open workspace").first.wait_for()
+    await tidy(page)
+
+
+async def ask_kb(page, rec, mode_testid: str) -> None:
+    box = page.get_by_placeholder("Ask a question about the selected documents…")
+    await box.fill("")
+    await type_into(box, KB_QUESTION, cps=55)
+    await page.wait_for_timeout(600)
+    await page.get_by_role("button", name="Ask", exact=True).click()
+    await page.wait_for_timeout(800)
+    await rec.wait_fast(lambda: _answered(page), timeout=180)
+
+
+async def _answered(page) -> bool:
+    return await page.get_by_role("button", name="Thinking…").count() == 0 and await page.get_by_text("Citations").count() > 0
+
+
+async def clip_kb(page, base: str) -> None:
+    """The knowledge base: its card, the build stages, then a hybrid query answered by Claude with citations."""
+    await open_kb(page, base)
+    async with Recorder(page, "kb") as rec:
+        rec.mark("library")
+        await page.wait_for_timeout(3000)
+        await page.get_by_text("Open workspace").first.click()
+        await page.get_by_test_id("kb-build-stepper").wait_for()
+        await page.wait_for_timeout(1500)
+        await into_view(page, page.get_by_test_id("kb-build-stepper"), block="center")
+        rec.mark("stepper")
+        await page.wait_for_timeout(5000)
+        await page.get_by_role("button", name="Explore", exact=True).click()
+        await page.wait_for_timeout(1200)
+        await page.get_by_test_id("kb-explore-mode-hybrid").click()
+        top_k = page.get_by_role("spinbutton").first
+        await top_k.fill("4")
+        await page.wait_for_timeout(600)
+        rec.mark("question")
+        await ask_kb(page, rec, "kb-explore-mode-hybrid")
+        rec.mark("answer")
+        await page.wait_for_timeout(1000)
+        answer = page.get_by_text("Citations").first
+        await into_view(page, answer, block="end", settle=1200)
+        rec.mark("read")
+        await page.wait_for_timeout(6000)
+        await into_view(page, answer, block="center", settle=1200)
+        rec.mark("citations")
+        await page.wait_for_timeout(5500)
+
+
+async def clip_graph(page, base: str) -> None:
+    """The version's entity graph (one generic entity spans eight policies), then the same question in graph hybrid."""
+    await open_kb(page, base)
+    await page.get_by_text("Open workspace").first.click()
+    await page.get_by_role("button", name="Explore", exact=True).click()
+    await page.wait_for_timeout(1000)
+    async with Recorder(page, "graph") as rec:
+        await page.wait_for_timeout(600)
+        await page.get_by_test_id("kb-explore-view-graph").click()
+        await page.wait_for_timeout(2500)
+        rec.mark("graph")
+        await page.wait_for_timeout(3500)
+        await page.mouse.move(900, 500)
+        for _ in range(10):
+            await page.mouse.wheel(0, 45)
+            await page.wait_for_timeout(60)
+        rec.mark("entity")
+        await page.wait_for_timeout(6000)
+        await page.get_by_test_id("kb-explore-view-ask").click()
+        await page.wait_for_timeout(1000)
+        await page.get_by_test_id("kb-explore-mode-graph_hybrid").click()
+        await page.get_by_role("spinbutton").first.fill("4")
+        await page.wait_for_timeout(600)
+        rec.mark("question")
+        await ask_kb(page, rec, "kb-explore-mode-graph_hybrid")
+        rec.mark("answer")
+        await page.wait_for_timeout(1000)
+        citations = page.get_by_text("Citations").first
+        await into_view(page, citations, block="end", settle=1200)
+        rec.mark("read")
+        await page.wait_for_timeout(5000)
+        await into_view(page, citations, block="center", settle=1200)
+        rec.mark("citations")
+        await page.wait_for_timeout(5000)
+        # The first retrieved chunk carries its graph boost and the entities that earned it.
+        await into_view(page, page.get_by_text("Retrieved chunks").first, block="center", settle=1200)
+        rec.mark("boost")
+        await page.wait_for_timeout(5500)
+
+
+async def clip_gateway(page, base: str) -> None:
+    """The LLM Gateway page: endpoints, a price added for Claude Sonnet 5.5, then usage from the traces."""
+    await page.goto(f"{base}/gateway")
+    await page.get_by_test_id("gateway-status").wait_for()
+    await tidy(page)
+    async with Recorder(page, "gateway") as rec:
+        rec.mark("endpoints")
+        await page.wait_for_timeout(6500)
+        await page.get_by_role("button", name="Pricing", exact=True).click()
+        await page.get_by_test_id("gateway-pricing").wait_for()
+        await page.wait_for_timeout(1500)
+        rec.mark("pricing")
+        await page.get_by_role("button", name="Add rate").click()
+        form = page.get_by_test_id("pricing-form")
+        await form.wait_for()
+        fields = form.locator("input")  # Provider, Model, $/1K in, $/1K out
+        await type_into(fields.nth(0), "anthropic", cps=24)
+        await type_into(fields.nth(1), "claude-sonnet-5-5", cps=30)
+        await type_into(fields.nth(2), "0.002", cps=12)
+        await type_into(fields.nth(3), "0.01", cps=12)
+        await page.wait_for_timeout(800)
+        await form.get_by_role("button", name="Create").click()
+        await page.get_by_test_id("pricing-row").filter(has_text="claude-sonnet-5-5").first.wait_for()
+        await page.wait_for_timeout(1200)
+        rec.mark("priced")
+        await page.wait_for_timeout(3500)
+        await page.get_by_role("button", name="Usage", exact=True).click()
+        await page.get_by_test_id("gateway-usage").wait_for()
+        await page.wait_for_timeout(1500)
+        rec.mark("usage")
+        await page.wait_for_timeout(6500)
+
+
+WIDE_CLIPS = {"build", "run", "fail", "fix", "kb", "graph", "gateway"}
+
+
 TOOL_NAME = "refund_eligibility"
 
 CLIPS = {
@@ -361,6 +755,13 @@ CLIPS = {
     "result-tool": clip_result_tool,
     "seed-prompt-loop": seed_prompt_loop,
     "prompt-loop": clip_prompt_loop,
+    "build": clip_build,
+    "run": clip_run,
+    "fail": clip_fail,
+    "fix": clip_fix,
+    "kb": clip_kb,
+    "graph": clip_graph,
+    "gateway": clip_gateway,
 }
 
 
@@ -378,12 +779,15 @@ async def main() -> None:
         # Headless screencast frames ignore the context's device_scale_factor; forcing the scale on the
         # browser makes them device pixels (2560x1440 for a 1280x720 viewport).
         browser = await p.chromium.launch(args=[f"--force-device-scale-factor={SCALE}"])
-        ctx = await browser.new_context(viewport=VIEWPORT)
-        page = await ctx.new_page()
-        await login(page, base, args.user, args.password)
-        for name in args.clips.split(","):
+        pages = {}
+        for name in (n.strip() for n in args.clips.split(",")):
+            size = "wide" if name in WIDE_CLIPS else "aria"
+            if size not in pages:
+                ctx = await browser.new_context(viewport=WIDE if size == "wide" else VIEWPORT)
+                pages[size] = await ctx.new_page()
+                await login(pages[size], base, args.user, args.password)
             print(f"Recording {name}")
-            await CLIPS[name.strip()](page, base)
+            await CLIPS[name](pages[size], base)
         await browser.close()
 
 
