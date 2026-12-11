@@ -51,6 +51,15 @@
   #architecture .benefit { flex: 1; font-size: 40px; font-weight: 850; text-align: center; padding: 18px; border-radius: 20px; background: rgba(52,211,153,.12); border: 2px solid rgba(52,211,153,.55); }
 
   /* ---------- aria ---------- */
+  #footage-result .loop-panel { position: absolute; inset: 0; background: var(--bg); z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0 90px; }
+  #footage-result .loop-panel .h2 { margin-bottom: 54px; }
+  #footage-result .loop-steps { display: flex; align-items: stretch; gap: 16px; width: 100%; }
+  #footage-result .lstep { flex: 1; border-radius: 24px; background: var(--card); border: 2px solid var(--border); padding: 26px 20px; text-align: center; }
+  #footage-result .lstep b { display: block; font-size: 44px; font-weight: 900; margin-bottom: 12px; }
+  #footage-result .lstep span { font-size: 30px; line-height: 1.3; color: var(--text2); }
+  #footage-result .lstep.person { border-color: var(--green); background: rgba(52,211,153,.12); }
+  #footage-result .lstep.person b { color: var(--green); }
+  #footage-result .larrow { align-self: center; font-size: 46px; color: var(--muted); }
   #aria .modes { display: flex; gap: 22px; margin-top: 30px; }
   #aria .mode { flex: 1; border-radius: 24px; padding: 26px 28px; background: var(--card); border: 2px solid var(--border); text-align: left; }
   #aria .mode h3 { font-size: 50px; font-weight: 900; margin-bottom: 10px; }
@@ -326,7 +335,7 @@
 <!-- 3. The request ----------------------------------------------------- -->
 <section class="scene" id="footage-request">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.5,0.5,1],["aria",0.75,0.72,1.5]]'>
+    <div class="camera" data-zoom='[[0,0.5,0.5,1],["@typing",0.75,0.84,2.0]]'>
       <img class="clip" data-clip="ask-first" data-offset="0" data-until="sent">
     </div>
     <div class="shade"></div>
@@ -337,7 +346,7 @@
 <!-- 4. Level 1: Ask first ---------------------------------------------- -->
 <section class="scene" id="footage-ask-first">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.75,0.5,1.45],["draft",0.75,0.6,1.6]]'>
+    <div class="camera" data-zoom='[[0,0.75,0.84,2.0],["@done",0.75,0.45,2.0],["@draft",0.75,0.40,2.1]]'>
       <img class="clip" data-clip="ask-first" data-offset="sent" data-until="end">
     </div>
     <div class="shade"></div>
@@ -349,7 +358,7 @@
 <!-- 5. Level 2: Approve for me ----------------------------------------- -->
 <section class="scene" id="footage-approve-for-me">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+    <div class="camera" data-zoom='[[0,0.75,0.84,2.0],["@done",0.75,0.45,2.0],["@draft",0.75,0.40,2.1]]'>
       <img class="clip" data-clip="approve-for-me" data-offset="0" data-until="end">
     </div>
     <div class="shade"></div>
@@ -361,7 +370,7 @@
 <!-- 6. Level 3: Agent review ------------------------------------------- -->
 <section class="scene" id="footage-agent-review">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+    <div class="camera" data-zoom='[[0,0.75,0.84,2.0],["@done",0.75,0.45,2.0],["@draft",0.75,0.40,2.1]]'>
       <img class="clip" data-clip="agent-review" data-offset="0" data-until="end">
     </div>
     <div class="shade"></div>
@@ -373,14 +382,14 @@
 <!-- 7. Level 4: Full autonomy ------------------------------------------ -->
 <section class="scene" id="footage-full-autonomy">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+    <div class="camera" data-zoom='[[0,0.75,0.84,2.0],["@done",0.75,0.45,2.0],["@draft",0.75,0.40,2.1]]'>
       <img class="clip" data-clip="full-autonomy" data-offset="0" data-until="end" data-at="0" data-dur="0.01" data-out-cue="audit">
     </div>
-    <div class="camera" data-zoom='[[0,0.5,0.5,1.25]]'>
+    <div class="camera" data-zoom='[[0,0.5,0.5,1.0],["@filtered",0.45,0.45,1.5]]'>
       <img class="clip" data-clip="audit" data-cue="audit" data-fx="fade" data-dur="0.4" data-offset="0" data-until="end">
     </div>
     <div class="shade"></div>
-    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">4</span><span>Full autonomy<span class="sublabel">distinct identities · full audit trail</span></span></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">4</span><span>Full autonomy<span class="sublabel">distinct identities · audit trail</span></span></div>
     <div class="ff">⏩ model thinking · sped up</div>
   </div>
 </section>
@@ -388,15 +397,26 @@
 <!-- 9. The result and the prompt loop ---------------------------------- -->
 <section class="scene" id="footage-result">
   <div class="footage">
-    <div class="camera" data-zoom='[[0,0.5,0.5,1.2]]'>
-      <img class="clip" data-clip="result-tool" data-offset="0" data-until="end" data-at="0" data-dur="0.01" data-out-cue="prompts">
-    </div>
-    <div class="camera" data-zoom='[[0,0.5,0.5,1.2]]'>
-      <img class="clip" data-clip="prompt-loop" data-cue="prompts" data-fx="fade" data-dur="0.4" data-offset="0" data-until="end">
+    <div class="camera" data-zoom='[[0,0.40,0.70,1.7],["@found+0.3",0.62,0.45,1.35]]'>
+      <img class="clip" data-clip="result-tool" data-offset="2.4" data-until="detail+2.5" data-at="0" data-dur="0.01" data-out-cue="prompts">
     </div>
     <div class="shade"></div>
-    <div class="label" data-at="0.2" data-out-cue="prompts" data-fx="left"><span class="lvl">✓</span><span>The result<span class="sublabel">a tested tool in the registry</span></span></div>
-    <div class="label" data-cue="prompts" data-fx="left"><span class="lvl">↻</span><span>Prompts<span class="sublabel">evaluate → optimize → check → Apply → roll back</span></span></div>
+    <div class="label" data-at="0.2" data-out-cue="prompts" data-fx="left"><span class="lvl">✓</span><span>The result<span class="sublabel">a new tool in the registry</span></span></div>
+    <div class="loop-panel" data-cue="prompts" data-fx="fade">
+      <div class="kicker">Prompts</div>
+      <div class="h2">The strongest loop <span class="grad">ends with a person</span></div>
+      <div class="loop-steps">
+        <div class="lstep" data-cue="evaluate" data-fx="pop"><b>Evaluate</b><span>on a test set</span></div>
+        <div class="larrow" data-cue="optimizer">→</div>
+        <div class="lstep" data-cue="optimizer" data-fx="pop"><b>Optimize</b><span>GEPA · DSPy · MetaPrompt</span></div>
+        <div class="larrow" data-cue="regressions">→</div>
+        <div class="lstep" data-cue="regressions" data-fx="pop"><b>Check</b><span>no regressions</span></div>
+        <div class="larrow" data-cue="apply">→</div>
+        <div class="lstep person" data-cue="apply" data-fx="pop"><b>Apply</b><span>a person moves the MLflow alias</span></div>
+        <div class="larrow" data-cue="rolling">→</div>
+        <div class="lstep person" data-cue="rolling" data-fx="pop"><b>Roll back</b><span>one more click</span></div>
+      </div>
+    </div>
   </div>
 </section>
 

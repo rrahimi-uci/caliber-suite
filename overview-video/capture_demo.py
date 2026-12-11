@@ -143,7 +143,9 @@ async def login(page, base: str, user: str, password: str) -> None:
 
 async def open_aria(page, width: int = 640) -> None:
     panel = page.get_by_test_id("assistant-panel")
-    if not await panel.is_visible():
+    try:  # the panel restores its open state after the page renders; clicking first would close it
+        await panel.wait_for(timeout=4000)
+    except Exception:
         await page.get_by_role("button", name="Ask Aria").click()
         await panel.wait_for()
     handle = await page.get_by_test_id("assistant-resize-handle").bounding_box()
@@ -208,18 +210,29 @@ async def clip_level(page, base: str, name: str, approval: str, *, type_request:
         await rec.wait_fast(turn_done(page))
         rec.mark("done")
         await page.wait_for_timeout(1500)
-        await scroll_panel(page, 2400, steps=60)
+        # The drafts list: the draft's status badge and the gate buttons still left to a person.
+        await page.get_by_test_id("assistant-panel").get_by_text("view details").click()
+        await page.wait_for_timeout(1200)
         rec.mark("draft")
+        await page.wait_for_timeout(2500)
+        # Back up the transcript to Aria's step list (Drafted, Validated, Tested, Approved, Published).
+        steps = page.get_by_test_id("assistant-panel").get_by_text("Drafted", exact=True).last
+        await steps.evaluate("e => e.scrollIntoView({behavior: 'smooth', block: 'center'})")
+        rec.mark("steps")
         await page.wait_for_timeout(4000)
 
 
 async def clip_audit(page, base: str) -> None:
-    """The audit log for the published tool: author, reviewer and release identity on separate rows."""
+    """The audit log for Aria's drafts: the reviewer's decisions and the release identity's publish, each its own row."""
     await page.goto(f"{base}/audit-log")
     await page.get_by_test_id("audit-log-page").wait_for()
+    close = page.get_by_test_id("assistant-panel").get_by_role("button", name="Close").first
+    if await close.count():
+        await close.click()
+        await page.wait_for_timeout(600)
     async with Recorder(page, "audit") as rec:
         await page.wait_for_timeout(1200)
-        await page.get_by_test_id("audit-filter-entity-id").press_sequentially(TOOL_NAME, delay=40)
+        await page.get_by_test_id("audit-filter-entity-type").press_sequentially("assistant_draft", delay=40)
         await page.wait_for_timeout(2500)
         rec.mark("filtered")
         await page.mouse.wheel(0, 300)
@@ -234,10 +247,9 @@ async def clip_result_tool(page, base: str) -> None:
         await page.get_by_placeholder("Search tools by name, description, status…").press_sequentially(TOOL_NAME, delay=40)
         await page.wait_for_timeout(1800)
         rec.mark("found")
-        await page.get_by_role("link", name="Open").first.click()
+        await page.get_by_role("button", name="Open").first.click()
         await page.wait_for_timeout(2500)
         rec.mark("detail")
-        await page.mouse.wheel(0, 500)
         await page.wait_for_timeout(3500)
 
 

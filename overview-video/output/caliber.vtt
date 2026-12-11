@@ -1,0 +1,357 @@
+WEBVTT
+
+00:00:00.488 --> 00:00:04.512 line:88% position:50% align:center
+Friday at five, someone tweaks the
+prompt behind your support agent.
+
+00:00:04.512 --> 00:00:07.875 line:88% position:50% align:center
+By Monday, it's approving
+refunds it shouldn't.
+
+00:00:07.875 --> 00:00:08.950 line:88% position:50% align:center
+Who changed it?
+
+00:00:08.950 --> 00:00:10.000 line:88% position:50% align:center
+What did it score?
+
+00:00:10.000 --> 00:00:11.638 line:88% position:50% align:center
+How fast can you undo it?
+
+00:00:11.638 --> 00:00:15.562 line:88% position:50% align:center
+With CALIBER, every change is
+scored, approved by a person,
+
+00:00:15.562 --> 00:00:17.550 line:88% position:50% align:center
+and one click from rollback.
+
+00:00:18.717 --> 00:00:23.029 line:88% position:50% align:center
+CALIBER is an open-source
+control plane for AI agents.
+
+00:00:23.029 --> 00:00:27.017 line:88% position:50% align:center
+It runs beside MLflow and
+governs what an agent is made of:
+
+00:00:27.017 --> 00:00:31.917 line:88% position:50% align:center
+prompts, tools, skills,
+workflows and knowledge bases.
+
+00:00:31.917 --> 00:00:34.579 line:88% position:50% align:center
+Each one moves through
+the same loop: author,
+
+00:00:34.579 --> 00:00:39.154 line:88% position:50% align:center
+test, evaluate, review,
+apply, and roll back.
+
+00:00:40.317 --> 00:00:42.267 line:88% position:50% align:center
+Let's follow one real request.
+
+00:00:42.267 --> 00:00:46.529 line:88% position:50% align:center
+Our support team needs a tool that
+decides whether a refund is allowed.
+
+00:00:46.529 --> 00:00:49.792 line:88% position:50% align:center
+Instead of writing it
+by hand, we ask Aria,
+
+00:00:49.792 --> 00:00:53.279 line:88% position:50% align:center
+CALIBER's built-in copilot,
+running here on Claude.
+
+00:00:54.483 --> 00:00:58.583 line:88% position:50% align:center
+At the first level, Ask first,
+Aria writes the tool's code,
+
+00:00:58.583 --> 00:01:02.183 line:88% position:50% align:center
+its schema and its test
+cases, and stops at a draft.
+
+00:01:02.183 --> 00:01:05.346 line:88% position:50% align:center
+Every gate after that
+is yours: validate,
+
+00:01:05.346 --> 00:01:08.233 line:88% position:50% align:center
+test, approve and publish.
+
+00:01:09.417 --> 00:01:14.004 line:88% position:50% align:center
+Switch to Approve for me, and
+Aria does the safe work itself.
+
+00:01:14.004 --> 00:01:18.104 line:88% position:50% align:center
+It validates the draft and
+runs its tests in a sandbox,
+
+00:01:18.104 --> 00:01:22.604 line:88% position:50% align:center
+a separate process with hard
+time, memory and output limits.
+
+00:01:22.604 --> 00:01:24.067 line:88% position:50% align:center
+Then it stops at tested.
+
+00:01:24.067 --> 00:01:27.004 line:88% position:50% align:center
+Approving and publishing
+still wait for you.
+
+00:01:28.171 --> 00:01:31.083 line:88% position:50% align:center
+Agent review adds a second identity.
+
+00:01:31.083 --> 00:01:35.433 line:88% position:50% align:center
+A reviewer agent, with approver rights
+but none of Aria's conversation,
+
+00:01:35.433 --> 00:01:38.621 line:88% position:50% align:center
+checks the exact draft
+and its test results.
+
+00:01:38.621 --> 00:01:41.108 line:88% position:50% align:center
+Its decision is bound
+to the draft's content,
+
+00:01:41.108 --> 00:01:42.883 line:88% position:50% align:center
+so any edit voids it.
+
+00:01:42.883 --> 00:01:45.683 line:88% position:50% align:center
+A person still decides to publish.
+
+00:01:46.883 --> 00:01:52.308 line:88% position:50% align:center
+At Full autonomy, a separate release
+identity publishes the approved draft.
+
+00:01:52.308 --> 00:01:56.171 line:88% position:50% align:center
+Three identities: author,
+reviewer and publisher,
+
+00:01:56.171 --> 00:01:58.121 line:88% position:50% align:center
+each with only the rights it needs,
+
+00:01:58.121 --> 00:02:02.483 line:88% position:50% align:center
+and the review and the publish each land
+in the audit log under their own name.
+
+00:02:02.483 --> 00:02:07.133 line:88% position:50% align:center
+Even here, the model can never
+call approve or publish itself.
+
+00:02:08.317 --> 00:02:10.404 line:88% position:50% align:center
+So autonomy is a dial,
+
+00:02:10.404 --> 00:02:11.942 line:88% position:50% align:center
+not a leap of faith.
+
+00:02:11.942 --> 00:02:14.854 line:88% position:50% align:center
+You choose how far each draft may go,
+
+00:02:14.854 --> 00:02:18.804 line:88% position:50% align:center
+and the two agent levels stay switched
+off until you name the identities that
+
+00:02:18.804 --> 00:02:20.204 line:88% position:50% align:center
+make them safe.
+
+00:02:21.383 --> 00:02:25.483 line:88% position:50% align:center
+The result: a new tool in
+the registry, version one,
+
+00:02:25.483 --> 00:02:29.133 line:88% position:50% align:center
+owned by the release identity
+rather than by any person.
+
+00:02:29.133 --> 00:02:30.933 line:88% position:50% align:center
+Prompts get the strongest loop.
+
+00:02:30.933 --> 00:02:32.696 line:88% position:50% align:center
+Evaluate on a test set,
+
+00:02:32.696 --> 00:02:37.921 line:88% position:50% align:center
+let an optimizer such as GEPA or
+DSPy propose a better version,
+
+00:02:37.921 --> 00:02:39.308 line:88% position:50% align:center
+check it for regressions,
+
+00:02:39.308 --> 00:02:44.221 line:88% position:50% align:center
+and move the live MLflow alias
+only when a person clicks Apply.
+
+00:02:44.221 --> 00:02:46.321 line:88% position:50% align:center
+Rolling back is one more click.
+
+00:02:47.471 --> 00:02:50.446 line:88% position:50% align:center
+Under the hood, CALIBER
+keeps two layers apart.
+
+00:02:50.446 --> 00:02:53.608 line:88% position:50% align:center
+The service layer is
+established open source:
+
+00:02:53.608 --> 00:02:57.358 line:88% position:50% align:center
+MLflow for the prompt registry,
+traces and evaluation,
+
+00:02:57.358 --> 00:02:59.346 line:88% position:50% align:center
+PostgreSQL for state,
+
+00:02:59.346 --> 00:03:03.358 line:88% position:50% align:center
+S3-compatible storage
+such as MinIO for files,
+
+00:03:03.358 --> 00:03:06.608 line:88% position:50% align:center
+NATS for run events, and the
+model providers you choose.
+
+00:03:06.608 --> 00:03:10.258 line:88% position:50% align:center
+CALIBER is the control plane
+on top: the registries,
+
+00:03:10.258 --> 00:03:14.958 line:88% position:50% align:center
+the run queue and workflow runtime,
+evaluation and calibration,
+
+00:03:14.958 --> 00:03:18.908 line:88% position:50% align:center
+approvals, roles and the
+audit trail, and Aria.
+
+00:03:18.908 --> 00:03:23.958 line:88% position:50% align:center
+It talks to MLflow only over
+HTTP and keeps its own database.
+
+00:03:23.958 --> 00:03:27.958 line:88% position:50% align:center
+So each layer has one owner
+and its own failure domain,
+
+00:03:27.958 --> 00:03:30.283 line:88% position:50% align:center
+you can upgrade or swap a component,
+
+00:03:30.283 --> 00:03:32.521 line:88% position:50% align:center
+and your data stays on
+infrastructure you run.
+
+00:03:33.696 --> 00:03:37.746 line:88% position:50% align:center
+Beyond drafting, Aria works
+beside you across the app.
+
+00:03:37.746 --> 00:03:41.658 line:88% position:50% align:center
+In Chat it answers questions
+about your live registry and runs.
+
+00:03:41.658 --> 00:03:45.133 line:88% position:50% align:center
+In Plan it outlines a change
+before anything is written.
+
+00:03:45.133 --> 00:03:48.958 line:88% position:50% align:center
+It can read a run's trace
+and run quick evaluations,
+
+00:03:48.958 --> 00:03:51.996 line:88% position:50% align:center
+and every turn is bounded
+to eight tool steps,
+
+00:03:51.996 --> 00:03:53.883 line:88% position:50% align:center
+with each call it makes recorded.
+
+00:03:55.050 --> 00:03:57.250 line:88% position:50% align:center
+How does this compare
+with tools you may know?
+
+00:03:57.250 --> 00:04:00.238 line:88% position:50% align:center
+Langfuse has prompt
+labels and evaluations,
+
+00:04:00.238 --> 00:04:05.013 line:88% position:50% align:center
+but its own guide says approval workflows
+for prompt promotion aren't built in,
+
+00:04:05.013 --> 00:04:08.600 line:88% position:50% align:center
+so teams wire CI and label
+permissions together.
+
+00:04:08.600 --> 00:04:12.025 line:88% position:50% align:center
+In CALIBER, that gate is built in:
+
+00:04:12.025 --> 00:04:15.050 line:88% position:50% align:center
+a regression check, then
+a person clicks Apply.
+
+00:04:15.050 --> 00:04:19.062 line:88% position:50% align:center
+LangSmith promotes a prompt to
+production from a confirm dialog;
+
+00:04:19.062 --> 00:04:21.838 line:88% position:50% align:center
+running an evaluation
+first is up to you,
+
+00:04:21.838 --> 00:04:24.438 line:88% position:50% align:center
+and self-hosting is
+an Enterprise add-on.
+
+00:04:24.438 --> 00:04:27.275 line:88% position:50% align:center
+CALIBER checks before
+anything is promoted,
+
+00:04:27.275 --> 00:04:31.112 line:88% position:50% align:center
+and it's Apache-licensed,
+so you can host it yourself,
+
+00:04:31.112 --> 00:04:34.013 line:88% position:50% align:center
+next to your MLflow, for free.
+
+00:04:35.196 --> 00:04:38.158 line:88% position:50% align:center
+Here's exactly what the
+alpha gives you today.
+
+00:04:38.158 --> 00:04:41.196 line:88% position:50% align:center
+On by default: the
+prompt loop, the tool,
+
+00:04:41.196 --> 00:04:43.846 line:88% position:50% align:center
+skill, workflow and
+knowledge registries,
+
+00:04:43.846 --> 00:04:47.746 line:88% position:50% align:center
+approvals with roles and
+an audit log, and Aria.
+
+00:04:47.746 --> 00:04:51.196 line:88% position:50% align:center
+With configuration: the
+two agent approval modes,
+
+00:04:51.196 --> 00:04:55.333 line:88% position:50% align:center
+two-person Apply, and a reference
+profile that adds governed runs,
+
+00:04:55.333 --> 00:04:57.671 line:88% position:50% align:center
+evidence export and replay.
+
+00:04:57.671 --> 00:04:59.871 line:88% position:50% align:center
+Still preview or planned:
+
+00:04:59.871 --> 00:05:04.771 line:88% position:50% align:center
+MCP and OpenAPI integrations,
+a container sandbox for tools,
+
+00:05:04.771 --> 00:05:06.508 line:88% position:50% align:center
+and single sign-on.
+
+00:05:06.508 --> 00:05:10.671 line:88% position:50% align:center
+The release notes list every item,
+and the setting that turns it on.
+
+00:05:11.850 --> 00:05:15.400 line:88% position:50% align:center
+To try it, clone the
+repo, add your OpenAI key,
+
+00:05:15.400 --> 00:05:17.438 line:88% position:50% align:center
+and run ./start.sh.
+
+00:05:17.438 --> 00:05:20.463 line:88% position:50% align:center
+One script brings up the
+whole stack on your laptop,
+
+00:05:20.463 --> 00:05:23.788 line:88% position:50% align:center
+and the walkthrough and twenty-one
+hands-on labs take it from there.
+
+00:05:23.788 --> 00:05:27.088 line:88% position:50% align:center
+Try it, break it, and
+tell us what you find.

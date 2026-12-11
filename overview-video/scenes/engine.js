@@ -14,7 +14,8 @@
  *   data-out / data-out-cue   same, for disappearing
  *   data-fx="up|fade|left|zoom|type|pop|draw"   entrance style (default up)
  *   <img data-clip="name" data-offset="0" data-rate="1">  footage, one extracted frame per output frame
- *   data-zoom='[[t_or_cue, x, y, scale], ...]'  on a .camera element: pan/zoom keyframes
+ *   data-zoom='[[t_or_cue, x, y, scale], ...]'  on a .camera element: pan/zoom keyframes, (x, y) centred;
+ *                                               "@mark" keys a keyframe to a mark of the camera's clip
  *   data-count-to="42"    a number that counts up over 1 s after it appears
  */
 (function () {
@@ -119,9 +120,9 @@
     return base + (parts[1] ? parseFloat(parts[1]) : 0);
   }
 
-  function clipFrame(img, t) {
+  // How scene time maps onto a clip's own time: local = (t - start) * rate + offset.
+  function clipMapping(img) {
     var meta = img.__meta;
-    if (!meta) return Promise.resolve();
     var start = timeOf(img, "data-at", "data-cue", "data-cue-n") || 0;
     var end = timeOf(img, "data-out", "data-out-cue", "data-out-cue-n");
     if (end === null) end = duration;
@@ -133,6 +134,28 @@
       // ending a little early so its last frame holds briefly.
       rate = Math.max(0.5, Math.min(4, (until - offset) / Math.max(1, end - start - 0.6)));
     }
+    return { start: start, end: end, offset: offset, until: until, rate: rate };
+  }
+
+  // Scene time at which the clip in `cameraEl` reaches its mark (e.g. "@draft", "@steps+0.5").
+  function markTime(cameraEl, key) {
+    var img = cameraEl.querySelector("img[data-clip]");
+    if (!img || !img.__meta) return null;
+    var m = clipMapping(img);
+    var at = clipTime(img.__meta, key.slice(1), null);
+    if (at === null) return null;
+    return m.start + (at - m.offset) / m.rate;
+  }
+
+  function clipFrame(img, t) {
+    var meta = img.__meta;
+    if (!meta) return Promise.resolve();
+    var m = clipMapping(img);
+    var start = m.start,
+      end = m.end,
+      offset = m.offset,
+      until = m.until,
+      rate = m.rate;
     var local = Math.max(0, (t - start) * rate + offset);
     if (until !== null) local = Math.min(local, until);
     var n = Math.min(meta.count, Math.max(1, Math.floor(local * meta.fps) + 1));
@@ -160,7 +183,8 @@
     }
     var pts = frames
       .map(function (f) {
-        return { t: cueTime(f[0]) === null ? 0 : cueTime(f[0]), x: f[1], y: f[2], s: f[3] };
+        var at = String(f[0]).charAt(0) === "@" ? markTime(el, String(f[0])) : cueTime(f[0]);
+        return { t: at === null ? 0 : at, x: f[1], y: f[2], s: f[3] };
       })
       .sort(function (a, b) {
         return a.t - b.t;
@@ -188,9 +212,13 @@
       y = a.y + (b.y - a.y) * p;
       s = a.s + (b.s - a.s) * p;
     }
-    // (x, y) is the focus point in 0..1 of the element; scale s zooms about it.
-    el.style.transformOrigin = x * 100 + "% " + y * 100 + "%";
-    el.style.transform = "scale(" + s + ")";
+    // (x, y) is the point of the footage, in 0..1, that sits at the centre of the frame; s is the zoom.
+    // Centring (rather than zooming about the point) lets a panel at the edge of the app fill the frame.
+    var w = el.offsetWidth || 1920,
+      h = el.offsetHeight || 1080;
+    el.style.transformOrigin = "0 0";
+    el.style.transform =
+      "translate(" + (w * 0.5 - x * w * s) + "px," + (h * 0.5 - y * h * s) + "px) scale(" + s + ")";
     void nxt;
   }
 

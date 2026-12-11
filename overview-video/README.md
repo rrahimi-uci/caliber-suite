@@ -19,11 +19,17 @@ cd overview-video
 python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/playwright install chromium            # ffmpeg (with libass) must be on PATH
 
-# 1. Footage: a disposable stack with a real model and both of Aria's agent identities configured.
+# 1. Footage: a disposable, fresh stack with a real model and both of Aria's agent identities configured.
+#    The published footage ran Aria on Claude (needs ANTHROPIC_API_KEY and the Anthropic fixes from PR #1249);
+#    drop the two engine variables to use the default OpenAI engine instead.
+CALIBER_ASSISTANT_ENGINE=anthropic CALIBER_ASSISTANT_MODEL=claude-sonnet-5-5 \
 CALIBER_ASSISTANT_REVIEWER_USER=aria-reviewer CALIBER_ASSISTANT_RELEASE_USER=aria-release \
 CALIBER_ADMIN_USERS=admin CALIBER_APPROVER_USERS=admin,aria-reviewer CALIBER_OPERATOR_USERS=admin,aria-release \
   ../scripts/cookbook-env.sh up demo --flags aria --real-llm
-.venv/bin/python capture_demo.py --base http://127.0.0.1:<port>/caliber    # the port cookbook-env.sh prints
+.venv/bin/python capture_demo.py --base http://127.0.0.1:<port>/caliber \
+  --clips ask-first,approve-for-me,agent-review,full-autonomy,audit,result-tool   # the port cookbook-env.sh prints
+# Optional: seed-prompt-loop,prompt-loop record a real calibration (OpenAI judge and optimizer). The current cut shows
+# the prompt loop as a diagram instead, so these clips are not used.
 
 # 2. Render. --timeline checks timings and cues without rendering; --scenes renders a few scenes for review.
 .venv/bin/python generate_video.py --timeline
@@ -39,6 +45,7 @@ review everything else first. The render needs network access for the voice (`ed
 - **Every claim is checked.** Each one is listed with its evidence at the end of `narration_script.md`, and comparisons
   cite the competitor's own documentation with the date it was checked.
 - **The footage is real.** Every Aria turn is a real model call, and every status shown is what the product reported.
-  Waits for the model are sped up and marked on screen.
+  Waits for the model are sped up and marked on screen. Anything that is not footage (the prompt loop, the ladder,
+  the architecture) is drawn as a diagram, never dressed up as the product.
 - **It is readable on a phone.** Scenes are designed at 1920×1080 with no must-read text under 40 px. The bottom 190 px
   stay clear for captions.

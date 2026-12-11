@@ -1,0 +1,451 @@
+1
+00:00:00,488 --> 00:00:04,512
+Friday at five, someone tweaks the
+prompt behind your support agent.
+
+2
+00:00:04,512 --> 00:00:07,875
+By Monday, it's approving
+refunds it shouldn't.
+
+3
+00:00:07,875 --> 00:00:08,950
+Who changed it?
+
+4
+00:00:08,950 --> 00:00:10,000
+What did it score?
+
+5
+00:00:10,000 --> 00:00:11,638
+How fast can you undo it?
+
+6
+00:00:11,638 --> 00:00:15,562
+With CALIBER, every change is
+scored, approved by a person,
+
+7
+00:00:15,562 --> 00:00:17,550
+and one click from rollback.
+
+8
+00:00:18,717 --> 00:00:23,029
+CALIBER is an open-source
+control plane for AI agents.
+
+9
+00:00:23,029 --> 00:00:27,017
+It runs beside MLflow and
+governs what an agent is made of:
+
+10
+00:00:27,017 --> 00:00:31,917
+prompts, tools, skills,
+workflows and knowledge bases.
+
+11
+00:00:31,917 --> 00:00:34,579
+Each one moves through
+the same loop: author,
+
+12
+00:00:34,579 --> 00:00:39,154
+test, evaluate, review,
+apply, and roll back.
+
+13
+00:00:40,317 --> 00:00:42,267
+Let's follow one real request.
+
+14
+00:00:42,267 --> 00:00:46,529
+Our support team needs a tool that
+decides whether a refund is allowed.
+
+15
+00:00:46,529 --> 00:00:49,792
+Instead of writing it
+by hand, we ask Aria,
+
+16
+00:00:49,792 --> 00:00:53,279
+CALIBER's built-in copilot,
+running here on Claude.
+
+17
+00:00:54,483 --> 00:00:58,583
+At the first level, Ask first,
+Aria writes the tool's code,
+
+18
+00:00:58,583 --> 00:01:02,183
+its schema and its test
+cases, and stops at a draft.
+
+19
+00:01:02,183 --> 00:01:05,346
+Every gate after that
+is yours: validate,
+
+20
+00:01:05,346 --> 00:01:08,233
+test, approve and publish.
+
+21
+00:01:09,417 --> 00:01:14,004
+Switch to Approve for me, and
+Aria does the safe work itself.
+
+22
+00:01:14,004 --> 00:01:18,104
+It validates the draft and
+runs its tests in a sandbox,
+
+23
+00:01:18,104 --> 00:01:22,604
+a separate process with hard
+time, memory and output limits.
+
+24
+00:01:22,604 --> 00:01:24,067
+Then it stops at tested.
+
+25
+00:01:24,067 --> 00:01:27,004
+Approving and publishing
+still wait for you.
+
+26
+00:01:28,171 --> 00:01:31,083
+Agent review adds a second identity.
+
+27
+00:01:31,083 --> 00:01:35,433
+A reviewer agent, with approver rights
+but none of Aria's conversation,
+
+28
+00:01:35,433 --> 00:01:38,621
+checks the exact draft
+and its test results.
+
+29
+00:01:38,621 --> 00:01:41,108
+Its decision is bound
+to the draft's content,
+
+30
+00:01:41,108 --> 00:01:42,883
+so any edit voids it.
+
+31
+00:01:42,883 --> 00:01:45,683
+A person still decides to publish.
+
+32
+00:01:46,883 --> 00:01:52,308
+At Full autonomy, a separate release
+identity publishes the approved draft.
+
+33
+00:01:52,308 --> 00:01:56,171
+Three identities: author,
+reviewer and publisher,
+
+34
+00:01:56,171 --> 00:01:58,121
+each with only the rights it needs,
+
+35
+00:01:58,121 --> 00:02:02,483
+and the review and the publish each land
+in the audit log under their own name.
+
+36
+00:02:02,483 --> 00:02:07,133
+Even here, the model can never
+call approve or publish itself.
+
+37
+00:02:08,317 --> 00:02:10,404
+So autonomy is a dial,
+
+38
+00:02:10,404 --> 00:02:11,942
+not a leap of faith.
+
+39
+00:02:11,942 --> 00:02:14,854
+You choose how far each draft may go,
+
+40
+00:02:14,854 --> 00:02:18,804
+and the two agent levels stay switched
+off until you name the identities that
+
+41
+00:02:18,804 --> 00:02:20,204
+make them safe.
+
+42
+00:02:21,383 --> 00:02:25,483
+The result: a new tool in
+the registry, version one,
+
+43
+00:02:25,483 --> 00:02:29,133
+owned by the release identity
+rather than by any person.
+
+44
+00:02:29,133 --> 00:02:30,933
+Prompts get the strongest loop.
+
+45
+00:02:30,933 --> 00:02:32,696
+Evaluate on a test set,
+
+46
+00:02:32,696 --> 00:02:37,921
+let an optimizer such as GEPA or
+DSPy propose a better version,
+
+47
+00:02:37,921 --> 00:02:39,308
+check it for regressions,
+
+48
+00:02:39,308 --> 00:02:44,221
+and move the live MLflow alias
+only when a person clicks Apply.
+
+49
+00:02:44,221 --> 00:02:46,321
+Rolling back is one more click.
+
+50
+00:02:47,471 --> 00:02:50,446
+Under the hood, CALIBER
+keeps two layers apart.
+
+51
+00:02:50,446 --> 00:02:53,608
+The service layer is
+established open source:
+
+52
+00:02:53,608 --> 00:02:57,358
+MLflow for the prompt registry,
+traces and evaluation,
+
+53
+00:02:57,358 --> 00:02:59,346
+PostgreSQL for state,
+
+54
+00:02:59,346 --> 00:03:03,358
+S3-compatible storage
+such as MinIO for files,
+
+55
+00:03:03,358 --> 00:03:06,608
+NATS for run events, and the
+model providers you choose.
+
+56
+00:03:06,608 --> 00:03:10,258
+CALIBER is the control plane
+on top: the registries,
+
+57
+00:03:10,258 --> 00:03:14,958
+the run queue and workflow runtime,
+evaluation and calibration,
+
+58
+00:03:14,958 --> 00:03:18,908
+approvals, roles and the
+audit trail, and Aria.
+
+59
+00:03:18,908 --> 00:03:23,958
+It talks to MLflow only over
+HTTP and keeps its own database.
+
+60
+00:03:23,958 --> 00:03:27,958
+So each layer has one owner
+and its own failure domain,
+
+61
+00:03:27,958 --> 00:03:30,283
+you can upgrade or swap a component,
+
+62
+00:03:30,283 --> 00:03:32,521
+and your data stays on
+infrastructure you run.
+
+63
+00:03:33,696 --> 00:03:37,746
+Beyond drafting, Aria works
+beside you across the app.
+
+64
+00:03:37,746 --> 00:03:41,658
+In Chat it answers questions
+about your live registry and runs.
+
+65
+00:03:41,658 --> 00:03:45,133
+In Plan it outlines a change
+before anything is written.
+
+66
+00:03:45,133 --> 00:03:48,958
+It can read a run's trace
+and run quick evaluations,
+
+67
+00:03:48,958 --> 00:03:51,996
+and every turn is bounded
+to eight tool steps,
+
+68
+00:03:51,996 --> 00:03:53,883
+with each call it makes recorded.
+
+69
+00:03:55,050 --> 00:03:57,250
+How does this compare
+with tools you may know?
+
+70
+00:03:57,250 --> 00:04:00,238
+Langfuse has prompt
+labels and evaluations,
+
+71
+00:04:00,238 --> 00:04:05,013
+but its own guide says approval workflows
+for prompt promotion aren't built in,
+
+72
+00:04:05,013 --> 00:04:08,600
+so teams wire CI and label
+permissions together.
+
+73
+00:04:08,600 --> 00:04:12,025
+In CALIBER, that gate is built in:
+
+74
+00:04:12,025 --> 00:04:15,050
+a regression check, then
+a person clicks Apply.
+
+75
+00:04:15,050 --> 00:04:19,062
+LangSmith promotes a prompt to
+production from a confirm dialog;
+
+76
+00:04:19,062 --> 00:04:21,838
+running an evaluation
+first is up to you,
+
+77
+00:04:21,838 --> 00:04:24,438
+and self-hosting is
+an Enterprise add-on.
+
+78
+00:04:24,438 --> 00:04:27,275
+CALIBER checks before
+anything is promoted,
+
+79
+00:04:27,275 --> 00:04:31,112
+and it's Apache-licensed,
+so you can host it yourself,
+
+80
+00:04:31,112 --> 00:04:34,013
+next to your MLflow, for free.
+
+81
+00:04:35,196 --> 00:04:38,158
+Here's exactly what the
+alpha gives you today.
+
+82
+00:04:38,158 --> 00:04:41,196
+On by default: the
+prompt loop, the tool,
+
+83
+00:04:41,196 --> 00:04:43,846
+skill, workflow and
+knowledge registries,
+
+84
+00:04:43,846 --> 00:04:47,746
+approvals with roles and
+an audit log, and Aria.
+
+85
+00:04:47,746 --> 00:04:51,196
+With configuration: the
+two agent approval modes,
+
+86
+00:04:51,196 --> 00:04:55,333
+two-person Apply, and a reference
+profile that adds governed runs,
+
+87
+00:04:55,333 --> 00:04:57,671
+evidence export and replay.
+
+88
+00:04:57,671 --> 00:04:59,871
+Still preview or planned:
+
+89
+00:04:59,871 --> 00:05:04,771
+MCP and OpenAPI integrations,
+a container sandbox for tools,
+
+90
+00:05:04,771 --> 00:05:06,508
+and single sign-on.
+
+91
+00:05:06,508 --> 00:05:10,671
+The release notes list every item,
+and the setting that turns it on.
+
+92
+00:05:11,850 --> 00:05:15,400
+To try it, clone the
+repo, add your OpenAI key,
+
+93
+00:05:15,400 --> 00:05:17,438
+and run ./start.sh.
+
+94
+00:05:17,438 --> 00:05:20,463
+One script brings up the
+whole stack on your laptop,
+
+95
+00:05:20,463 --> 00:05:23,788
+and the walkthrough and twenty-one
+hands-on labs take it from there.
+
+96
+00:05:23,788 --> 00:05:27,088
+Try it, break it, and
+tell us what you find.

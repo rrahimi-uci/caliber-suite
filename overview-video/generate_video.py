@@ -412,7 +412,8 @@ def check_cues(scenes: list[Scene]) -> list[str]:
                     cues.append((m.group(1), int(n.group(1)) if n else 1))
             z = re.search(r"data-zoom='([^']+)'", tag)
             if z:
-                cues += [(str(f[0]), 1) for f in json.loads(z.group(1)) if isinstance(f[0], str)]
+                # "@mark" keyframes follow a clip mark, not a spoken word.
+                cues += [(f[0], 1) for f in json.loads(z.group(1)) if isinstance(f[0], str) and not f[0].startswith("@")]
         for cue, n in cues:
             want = _js_norm(cue)
             hits = [w for w in spoken if w == want or w.startswith(want)]

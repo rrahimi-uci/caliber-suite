@@ -46,34 +46,34 @@ stack up ("Who changed it?", "What did it score?", "How do I undo it?") and are 
 
 ## Scene 3 — One request · 17 s
 
-> Let's follow one real request. Our support team needs a tool that decides whether a refund is allowed. Instead of writing it by hand, we ask Aria, CALIBER's built-in copilot.
+> Let's follow one real request. Our support team needs a tool that decides whether a refund is allowed. Instead of writing it by hand, we ask Aria, CALIBER's built-in copilot, running here on Claude.
 
 <!-- visual: footage-request -->
 <!-- chapter: One request, four levels of autonomy -->
 
-**On screen:** the real web app. Ask Aria opens beside the Tools page and the request is typed into the panel.
+**On screen:** the real web app. Ask Aria opens beside the Tools page (model chip: Sonnet 5.5) and the request is typed into the panel.
 Label: **The request**.
 
 ---
 
 ## Scene 4 — Level 1: Ask first · 21 s
 
-> At the first level, Ask first, Aria reads the registry, writes the tool's code and schema, and stops at a draft. Every gate after that is yours: validate, test, approve and publish.
+> At the first level, Ask first, Aria writes the tool's code, its schema and its test cases, and stops at a draft. Every gate after that is yours: validate, test, approve and publish.
 
 <!-- visual: footage-ask-first -->
 
-**On screen:** Aria's real turn: its tool calls, the drafted `refund_eligibility` tool and its status `draft`.
+**On screen:** Aria's real turn (the model wait is fast-forwarded and marked), then the drafts list: the tool with status **Draft** and only a **Validate** button, the first gate, left for the person.
 Label: **1 · Ask first — you run every gate**.
 
 ---
 
 ## Scene 5 — Level 2: Approve for me · 22 s
 
-> Switch to Approve for me, and Aria does the safe work itself. It validates the schema and runs the tool in a sandbox, a separate process with hard time, memory and output limits. Then it stops at tested. Approving and publishing still wait for you.
+> Switch to Approve for me, and Aria does the safe work itself. It validates the draft and runs its tests in a sandbox, a separate process with hard time, memory and output limits. Then it stops at tested. Approving and publishing still wait for you.
 
 <!-- visual: footage-approve-for-me -->
 
-**On screen:** the approval selector moves to Approve for me; the draft reaches `tested` with its sandbox run.
+**On screen:** the selector reads Approve for me; the draft reaches **Tested**, with an **Approve** button left for the person, and Aria's step list reads Drafted · Validated · Tested.
 Label: **2 · Approve for me — Aria validates and tests**.
 
 ---
@@ -84,19 +84,19 @@ Label: **2 · Approve for me — Aria validates and tests**.
 
 <!-- visual: footage-agent-review -->
 
-**On screen:** the draft reaches `approved`, approved by `aria-reviewer`, with the reviewer's rationale; the Publish
-button is still the person's. Label: **3 · Agent review — an agent approves, you publish**.
+**On screen:** the draft reaches **Approved** (the reviewer agent approved it) and the green **Publish** button is still the
+person's; the step list reads Drafted · Validated · Tested · Approved. Label: **3 · Agent review — an agent approves, you publish**.
 
 ---
 
 ## Scene 7 — Level 4: Full autonomy · 26 s
 
-> At Full autonomy, a separate release identity publishes the approved draft. Three identities: author, reviewer and publisher, each with only the rights it needs, and every step lands in the audit log. Even here, the model can never call approve or publish itself.
+> At Full autonomy, a separate release identity publishes the approved draft. Three identities: author, reviewer and publisher, each with only the rights it needs, and the review and the publish each land in the audit log under their own name. Even here, the model can never call approve or publish itself.
 
 <!-- visual: footage-full-autonomy -->
 
-**On screen:** the draft is `published` by `aria-release`; the audit log shows the author, the reviewer and the
-release identity on separate rows. Label: **4 · Full autonomy — distinct identities, full audit trail**.
+**On screen:** the draft reaches **Published**; then the audit log, filtered to Aria's drafts, shows `aria-reviewer`
+(`review_assistant_draft`) and `aria-release` (`publish_draft`) on separate rows. Label: **4 · Full autonomy — distinct identities, full audit trail**.
 
 ---
 
@@ -113,14 +113,14 @@ what stays with a person; the two agent levels carry "needs reviewer / release i
 
 ## Scene 9 — The result, and the prompt loop · 31 s
 
-> The result is a tested tool in the registry, with its evidence attached. Prompts get the strongest loop. Evaluate on a test set, let an optimizer such as GEPA or DSPy propose a better version, check it for regressions, and move the live MLflow alias only when a person clicks Apply. Rolling back is one more click.
+> The result: a new tool in the registry, version one, owned by the release identity rather than by any person. Prompts get the strongest loop. Evaluate on a test set, let an optimizer such as GEPA or DSPy propose a better version, check it for regressions, and move the live MLflow alias only when a person clicks Apply. Rolling back is one more click.
 
 <!-- visual: footage-result -->
 <!-- chapter: The result and the prompt loop -->
 
-**On screen:** the published tool in the Tools registry; then a prompt's calibration result with per-dimension
-regression checks, the Apply action, and the release timeline with a rollback. Label: **The result**, then
-**Prompts: evaluate → optimize → check → Apply → roll back**.
+**On screen:** the published tool in the Tools registry and its detail page (real footage), label **The result**;
+then a diagram of the prompt loop, built step by step as it is named: Evaluate → Optimize (GEPA · DSPy · MetaPrompt)
+→ Check → **Apply** → **Roll back**, the last two marked as the person's.
 
 ---
 
@@ -204,10 +204,11 @@ the narration.
 | Approve for me: validates and tests; approval and publish wait for a person | `models.py` (`auto_safe`); `service.py` auto-advance; recorded footage |
 | Tool sandbox: separate process with hard time, memory and output limits (not a container) | `docs/use/tools.md`; `CALIBER_TOOL_SANDBOX_*` settings |
 | Agent review: approver-scoped reviewer identity, no author conversation, decision bound to the draft hash, edits void it, a person publishes | `assistant/reviewer.py`; `service.py` `_review_draft`, `_invalidate_draft_review`; recorded footage |
-| Full autonomy: distinct release identity publishes; author, reviewer, publisher distinct; audit rows | `service.py` `_autonomy_configuration_error`, `_publish_reviewed_draft`; recorded audit log |
+| Full autonomy: distinct release identity publishes; author, reviewer, publisher distinct; review and publish audit rows | `service.py` `_autonomy_configuration_error`, `_publish_reviewed_draft`; recorded audit log |
 | The model can never call approve or publish | `assistant/agent_tools.py` (gated tools never offered) |
 | Agent levels stay off until the identities are named | `routes/assistant.py` readiness; `ApprovalModeSelector.tsx` "Not configured" |
-| Prompt loop: optimizers (Meta-Prompt, GEPA, DSPy), regression checks, Apply moves the live MLflow alias, rollback | `docs/use/calibration.md`; `docs/use/review-and-release-flows.md`; recorded footage |
+| Prompt loop: optimizers (Meta-Prompt, GEPA, DSPy), regression checks, Apply moves the live MLflow alias, rollback | `docs/use/calibration.md`; `docs/use/review-and-release-flows.md` (shown as a diagram, not footage) |
+| Aria ran on Claude (Sonnet 5.5) for the footage; the published tool is owned by `aria-release` | footage model chip; Tools page owner field; needs the fixes in PR #1249 |
 | Service layer: MLflow, PostgreSQL, MinIO, NATS, OpenAI/Anthropic | `deploy/compose.yaml` and `deploy/*/compose.yaml` |
 | Aria: Chat/Plan/Design modes, reads run traces, quick evaluations, at most eight tool steps per turn, tool calls recorded | `assistant/models.py`; `agent_tools.py` (`get_workflow_run_trace`, `run_quick_eval`); `openai_engine.py` (8 iterations) |
 | Alpha status and `./start.sh` quickstart; twenty-one labs | `README.md` Quickstart; `docs-site/cookbooks/` (01–16, 18–22) |
