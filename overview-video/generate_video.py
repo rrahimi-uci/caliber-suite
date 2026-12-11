@@ -101,6 +101,7 @@ class Scene:
     narration: str
     visual: str
     chapter: str | None = None
+    hold: float = 0.0  # extra seconds the picture stays up after the narration, so it can be read
     words: list[dict] = field(default_factory=list)  # {"text", "start", "end"}, seconds from narration start
     audio: Path | None = None
     speech: float = 0.0  # seconds of narration audio
@@ -127,9 +128,10 @@ def parse_script(path: Path = SCRIPT) -> list[Scene]:
         if not quote or not visual:
             sys.exit(f"Scene {m.group(1)} needs a blockquote narration and a <!-- visual: id --> comment")
         chapter = re.search(r"<!--\s*chapter:\s*(.+?)\s*-->", body)
+        hold = re.search(r"<!--\s*hold:\s*([\d.]+)\s*-->", body)
         scenes.append(
             Scene(int(m.group(1)), m.group(2).strip(), int(m.group(3)), quote, visual.group(1),
-                  chapter.group(1) if chapter else None)
+                  chapter.group(1) if chapter else None, float(hold.group(1)) if hold else 0.0)
         )
     if not scenes:
         sys.exit(f"No scenes found in {path}")
@@ -216,7 +218,7 @@ def plan_timeline(scenes: list[Scene]) -> float:
     t = 0.0
     for s in scenes:
         s.start = t
-        s.frames = math.ceil((LEAD_IN + s.speech + TAIL) * FPS)
+        s.frames = math.ceil((LEAD_IN + s.speech + TAIL + s.hold) * FPS)
         t += s.duration
     return t
 
@@ -413,7 +415,17 @@ def check_cues(scenes: list[Scene]) -> list[str]:
             z = re.search(r"data-zoom='([^']+)'", tag)
             if z:
                 # "@mark" keyframes follow a clip mark, not a spoken word.
-                cues += [(f[0], 1) for f in json.loads(z.group(1)) if isinstance(f[0], str) and not f[0].startswith("@")]
+                for f in json.loads(z.group(1)):
+                    if isinstance(f[0], str) and not f[0].startswith("@") and not re.fullmatch(r"-?[0-9.]+", f[0]):
+                        word, _, nth = f[0].partition("#")
+                        cues.append((word, int(nth or 1)))
+            sync = re.search(r"data-sync='([^']+)'", tag)
+            if sync:
+                # Footage anchors: a spoken word ("word" or "word#2") paired with a clip mark.
+                for key, _mark in json.loads(sync.group(1)):
+                    if isinstance(key, str) and not re.fullmatch(r"-?[0-9.]+", key):
+                        word, _, nth = key.partition("#")
+                        cues.append((word, int(nth or 1)))
         for cue, n in cues:
             want = _js_norm(cue)
             hits = [w for w in spoken if w == want or w.startswith(want)]
@@ -437,9 +449,9 @@ def serve(directory: Path) -> tuple[http.server.ThreadingHTTPServer, str]:
     return server, f"http://127.0.0.1:{server.server_address[1]}"
 
 
-async def render_scene(browser, base: str, scene: Scene, total: float, out: Path, progress: bool) -> None:
+async def open_scene(browser, base: str, scene: Scene, total: float, progress: bool, messages: list[str]):
+    """A page showing one scene, with its narration timings loaded and its footage ready to seek."""
     page = await browser.new_page(viewport={"width": WIDTH, "height": HEIGHT}, device_scale_factor=1)
-    messages: list[str] = []
     page.on("console", lambda m: messages.append(m.text) if m.type in ("warning", "error") else None)
     await page.goto(f"{base}/scenes/scenes.html?scene={scene.visual}", wait_until="networkidle")
     if not await page.evaluate(f"!!document.getElementById({json.dumps(scene.visual)})"):
@@ -454,6 +466,12 @@ async def render_scene(browser, base: str, scene: Scene, total: float, out: Path
         [scene_cues(scene), scene.duration, scene.start, total, FADE, progress],
     )
     await page.evaluate("window.__ready()")
+    return page
+
+
+async def render_scene(browser, base: str, scene: Scene, total: float, out: Path, progress: bool) -> None:
+    messages: list[str] = []
+    page = await open_scene(browser, base, scene, total, progress, messages)
     proc = await asyncio.create_subprocess_exec(
         "ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-c:v", "mjpeg", "-framerate", str(FPS), "-i", "-",
         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS),
@@ -499,6 +517,36 @@ async def render_all(scenes: list[Scene], total: float, progress: bool, workers:
 # --------------------------------------------------------------------------- audio and muxing
 
 
+async def storyboard(scenes: list[Scene], total: float, count: int = 12) -> None:
+    """A contact sheet of `count` evenly spaced stills per scene, for checking framing without a full render."""
+    from playwright.async_api import async_playwright
+
+    review = BUILD / "review"
+    server, base = serve(ROOT)
+    try:
+        async with async_playwright() as p:
+            browser = await p.chromium.launch()
+            for scene in scenes:
+                messages: list[str] = []
+                page = await open_scene(browser, base, scene, total, False, messages)
+                stills = review / f"stills_{scene.number:02d}"
+                shutil.rmtree(stills, ignore_errors=True)
+                stills.mkdir(parents=True)
+                times = [(i + 0.5) * scene.duration / count for i in range(count)]
+                for i, t in enumerate(times):
+                    await page.evaluate("t => window.__seek(t)", t)
+                    await page.screenshot(path=str(stills / f"{i:02d}.jpg"), type="jpeg", quality=85)
+                await page.close()
+                sheet = review / f"storyboard_{scene.number:02d}_{scene.visual}.jpg"
+                run("ffmpeg", "-v", "error", "-y", "-i", str(stills / "%02d.jpg"),
+                    "-vf", "scale=640:-1,tile=4x3:padding=6:color=white", "-frames:v", "1", str(sheet))
+                print(f"  storyboard: {sheet.relative_to(ROOT)}  at " + ", ".join(f"{t:.1f}" for t in times))
+                for msg in sorted(set(messages)):
+                    print(f"  scene {scene.number} ({scene.visual}): {msg}")
+    finally:
+        server.shutdown()
+
+
 def run(*cmd: str) -> subprocess.CompletedProcess:
     return subprocess.run(list(cmd), check=True, capture_output=True, text=True)
 
@@ -540,6 +588,13 @@ def mux(video: Path, audio: Path, out: Path) -> None:
         "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", str(out))
 
 
+def encode_web(master: Path, out: Path) -> None:
+    """The published cut: re-encoded from the high-quality master so the committed file stays well under
+    GitHub's 100 MB limit (about 5.3 MB a minute; text stays sharp at this setting)."""
+    run("ffmpeg", "-v", "error", "-y", "-i", str(master), "-c:v", "libx264", "-preset", "slow", "-crf", "24",
+        "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out))
+
+
 def burn_captions(video: Path, ass: Path, out: Path) -> None:
     run("ffmpeg", "-v", "error", "-y", "-i", str(video), "-vf", f"ass={ass}", "-c:v", "libx264", "-preset",
         "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out))
@@ -559,10 +614,12 @@ async def main() -> None:
     global FPS
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--voice", default=DEFAULT_VOICE)
-    ap.add_argument("--rate", default="+0%")
+    ap.add_argument("--rate", default="-4%")
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--scenes", help="comma-separated visual ids or scene numbers to render for review")
     ap.add_argument("--timeline", action="store_true", help="synthesize narration and print the timeline only")
+    ap.add_argument("--storyboard", action="store_true",
+                    help="with --scenes: write a contact sheet of 12 stills per scene instead of rendering video")
     ap.add_argument("--workers", type=int, default=3, help="scenes rendered in parallel")
     args = ap.parse_args()
     FPS = args.fps
@@ -576,7 +633,10 @@ async def main() -> None:
         await synthesize(s, args.voice, args.rate)
     total = plan_timeline(scenes)
     print_timeline(scenes, total)
-    problems = check_cues(scenes)
+    if args.scenes:
+        wanted = {w.strip() for w in args.scenes.split(",")}
+        chosen = [s for s in scenes if s.visual in wanted or str(s.number) in wanted]
+    problems = check_cues(chosen if args.scenes else scenes)
     for problem in problems:
         print(f"  ! {problem}")
     if problems:
@@ -585,9 +645,10 @@ async def main() -> None:
         return
 
     if args.scenes:
-        wanted = {w.strip() for w in args.scenes.split(",")}
-        chosen = [s for s in scenes if s.visual in wanted or str(s.number) in wanted]
         extract_footage(clips_used({s.visual for s in chosen}))
+        if args.storyboard:
+            await storyboard(chosen, total)
+            return
         parts = await render_all(chosen, total, progress=True, workers=args.workers)
         review = BUILD / "review"
         review.mkdir(parents=True, exist_ok=True)
@@ -603,11 +664,13 @@ async def main() -> None:
     print("Assembling")
     concat_video(parts, BUILD / "video.mp4")
     build_narration(scenes, BUILD / "narration.m4a")
+    master = BUILD / "master.mp4"
+    mux(BUILD / "video.mp4", BUILD / "narration.m4a", master)
     final = OUTPUT / "caliber.mp4"
-    mux(BUILD / "video.mp4", BUILD / "narration.m4a", final)
+    encode_web(master, final)
     write_captions(caption_cues(scenes), OUTPUT / "caliber")
     write_chapters(scenes, total, OUTPUT / "caliber-chapters.vtt")
-    burn_captions(final, OUTPUT / "caliber.ass", OUTPUT / "caliber-linkedin.mp4")
+    burn_captions(master, OUTPUT / "caliber.ass", OUTPUT / "caliber-linkedin.mp4")
     poster_scene = next((s for s in scenes if s.visual == "intro"), scenes[0])
     run("ffmpeg", "-v", "error", "-y", "-ss", f"{poster_scene.start + poster_scene.duration - 1.5:.2f}",
         "-i", str(final), "-frames:v", "1", "-q:v", "3", str(OUTPUT / "caliber-poster.jpg"))

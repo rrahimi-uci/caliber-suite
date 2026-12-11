@@ -14,8 +14,14 @@
  *   data-out / data-out-cue   same, for disappearing
  *   data-fx="up|fade|left|zoom|type|pop|draw"   entrance style (default up)
  *   <img data-clip="name" data-offset="0" data-rate="1">  footage, one extracted frame per output frame
+ *   data-sync='[[t_or_cue, mark], ...]'   on a footage <img>: anchor points that keep the clip in step with
+ *                         the narration. At each anchor's spoken word (or second) the clip reaches that mark
+ *                         ("lookup", "valid-2", "done+1.5"); "word#2" is the word's second occurrence. Between
+ *                         anchors the clip plays at real speed (faster only if it must, never slower) and then
+ *                         holds its frame, so the picture waits for the voice instead of slowing down.
  *   data-zoom='[[t_or_cue, x, y, scale], ...]'  on a .camera element: pan/zoom keyframes, (x, y) centred;
- *                                               "@mark" keys a keyframe to a mark of the camera's clip
+ *                                               "@mark" keys a keyframe to a mark of the camera's clip;
+ *                                               "word#2" is the word's second occurrence
  *   data-count-to="42"    a number that counts up over 1 s after it appears
  */
 (function () {
@@ -114,17 +120,68 @@
   }
 
   // data-offset / data-until accept a number of seconds or the name of a mark
-  // the capture script recorded (e.g. "sent", "done").
+  // the capture script recorded (e.g. "sent", "done"), optionally shifted ("done+1.5", "valid-2").
   function clipTime(meta, value, fallback) {
     if (value === null || value === undefined || value === "") return fallback;
+    value = String(value);
     if (/^-?[0-9.]+$/.test(value)) return parseFloat(value);
-    var parts = value.split("+");
-    var base = meta.marks && meta.marks[parts[0]];
+    var parts = /^(.*?)([+-][0-9.]+)?$/.exec(value);
+    var base = meta.marks && meta.marks[parts[1]];
     if (base === undefined) {
       console.warn("unknown clip mark: " + value);
       return fallback;
     }
-    return base + (parts[1] ? parseFloat(parts[1]) : 0);
+    return Math.max(0, base + (parts[2] ? parseFloat(parts[2]) : 0));
+  }
+
+  // data-sync anchors as [{s: scene seconds, c: clip seconds}], in scene order.
+  function syncAnchors(img) {
+    var raw = img.getAttribute("data-sync");
+    if (!raw || !img.__meta) return null;
+    var list;
+    try {
+      list = JSON.parse(raw);
+    } catch (e) {
+      return null;
+    }
+    var pts = [];
+    list.forEach(function (a) {
+      var key = String(a[0]).split("#");
+      var s = cueTime(key[0], key[1]);
+      var c = clipTime(img.__meta, a[1], null);
+      if (s !== null && c !== null) pts.push({ s: s, c: c });
+    });
+    pts.sort(function (a, b) {
+      return a.s - b.s;
+    });
+    return pts.length ? pts : null;
+  }
+
+  function syncRate(a, b) {
+    return Math.max(1, (b.c - a.c) / Math.max(0.05, b.s - a.s));
+  }
+
+  function syncLocal(pts, t, until) {
+    if (t <= pts[0].s) return pts[0].c;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i],
+        b = pts[i + 1];
+      if (t < b.s) return a.c + Math.min(b.c - a.c, (t - a.s) * syncRate(a, b));
+    }
+    var last = pts[pts.length - 1];
+    var v = last.c + (t - last.s);
+    return until !== null ? Math.min(v, until) : v;
+  }
+
+  function syncSceneTime(pts, c) {
+    if (c <= pts[0].c) return pts[0].s;
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i],
+        b = pts[i + 1];
+      if (c <= b.c) return a.s + (c - a.c) / syncRate(a, b);
+    }
+    var last = pts[pts.length - 1];
+    return last.s + (c - last.c);
   }
 
   // How scene time maps onto a clip's own time: local = (t - start) * rate + offset.
@@ -136,6 +193,8 @@
     var offset = clipTime(meta, img.getAttribute("data-offset"), 0);
     var until = clipTime(meta, img.getAttribute("data-until"), null);
     var rate = parseFloat(img.getAttribute("data-rate") || "1");
+    var sync = syncAnchors(img);
+    if (sync) return { start: start, end: end, offset: offset, until: until, rate: 1, sync: sync };
     if (until !== null) {
       // Fit the clip segment [offset, until] to the time the image is on screen,
       // ending a little early so its last frame holds briefly.
@@ -151,6 +210,7 @@
     var m = clipMapping(img);
     var at = clipTime(img.__meta, key.slice(1), null);
     if (at === null) return null;
+    if (m.sync) return syncSceneTime(m.sync, at);
     return m.start + (at - m.offset) / m.rate;
   }
 
@@ -163,7 +223,7 @@
       offset = m.offset,
       until = m.until,
       rate = m.rate;
-    var local = Math.max(0, (t - start) * rate + offset);
+    var local = m.sync ? syncLocal(m.sync, t, until) : Math.max(0, (t - start) * rate + offset);
     if (until !== null) local = Math.min(local, until);
     var n = Math.min(meta.count, Math.max(1, Math.floor(local * meta.fps) + 1));
     var host = img.closest(".footage");
@@ -192,7 +252,8 @@
     }
     var pts = frames
       .map(function (f) {
-        var at = String(f[0]).charAt(0) === "@" ? markTime(el, String(f[0])) : cueTime(f[0]);
+        var key = String(f[0]).split("#");
+        var at = key[0].charAt(0) === "@" ? markTime(el, String(f[0])) : cueTime(key[0], key[1]);
         return { t: at === null ? 0 : at, x: f[1], y: f[2], s: f[3] };
       })
       .sort(function (a, b) {
