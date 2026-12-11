@@ -1,4 +1,4 @@
-"""Repository-wide defaults and capability checks for OpenAI models."""
+"""Repository-wide model defaults, and capability checks for OpenAI models."""
 
 from __future__ import annotations
 
@@ -7,6 +7,10 @@ from typing import Literal, cast
 
 ReasoningEffort = Literal["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 DEFAULT_OPENAI_MODEL = "gpt-5.6-luna"
+#: Claude model the Anthropic assistant engine uses when none is configured. Keep it on a model
+#: Anthropic still serves: the previous default (claude-sonnet-4-20250514) was retired on
+#: 2026-06-15, after which every Aria turn on the Anthropic engine failed with a 404.
+DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-5"
 DEFAULT_OPENAI_REASONING_EFFORT: ReasoningEffort = "high"
 OPENAI_REASONING_EFFORTS = frozenset({"none", "minimal", "low", "medium", "high", "xhigh", "max"})
 

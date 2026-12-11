@@ -225,6 +225,39 @@ def test_system_prompt_tells_the_model_the_draft_delta_shape() -> None:
         assert needle in prompt, needle
 
 
+def test_the_tool_shape_asks_for_the_sandbox_tests_a_reviewer_needs() -> None:
+    """Tool drafts only reach the sandbox test gate when they carry ``tests``.
+
+    Without the field in the prompt, Claude drafted tools with no tests, the draft got only a
+    structural check, and the agent reviewer rejected it for lack of behavioural evidence, so
+    Full autonomy could never publish a tool (found by driving Aria with a real Anthropic key).
+    """
+    prompt = build_assistant_system_prompt(AssistantTurnRequest(session_id="s", user_message="hi"))
+    tool_line = next(line for line in prompt.splitlines() if line.startswith("- tool:"))
+    for needle in ('"tests"', '"input"', '"expected"', "boundary"):
+        assert needle in tool_line, needle
+
+
+def test_the_tool_shape_names_the_sandbox_rules_the_source_must_follow() -> None:
+    """The sandbox has no ``__import__``; a draft with ``from datetime import date`` failed every test.
+
+    The prompt must name the modules the sandbox already puts in scope, and those must be the
+    ones the runner really provides.
+    """
+    from caliber.tool_sandbox import _runner
+
+    prompt = build_assistant_system_prompt(AssistantTurnRequest(session_id="s", user_message="hi"))
+    tool_line = next(line for line in prompt.splitlines() if line.startswith("- tool:"))
+    assert "no import statements" in tool_line
+    namespace, _fn = _runner._namespace("def f():\n    return 1\n", "f")
+    provided = {name for name in namespace if not name.startswith("__")} - {"f"}
+    assert provided == {"datetime", "json", "math", "re", "statistics"}
+    for module in provided:
+        assert module in tool_line, module
+    for missing in ("TypeError", "getattr", "type", "open"):
+        assert missing not in _runner.SAFE_BUILTINS, missing
+
+
 def test_playground_prompts_do_not_carry_the_draft_format() -> None:
     prompt = build_assistant_system_prompt(
         AssistantTurnRequest(
@@ -246,3 +279,33 @@ def test_a_conforming_prompt_draft_envelope_parses_into_a_usable_delta() -> None
     )
     assert result.draft_deltas[0].artifact["template"] == "Label: {{ticket}}"
     assert result.draft_deltas[0].artifact["variables"] == ["ticket"]
+
+
+_ENVELOPE = (
+    '{"reply": "Drafted it.", "questions": [], "draft_deltas": [{"artifact_type": "prompt", '
+    '"title": "Classifier", "summary": "s", "spec": {}, "artifact": {"name": "classifier", '
+    '"template": "Label: {{ticket}}", "variables": ["ticket"]}}], "done": false}'
+)
+
+
+def test_an_envelope_in_a_json_code_fence_still_yields_its_drafts() -> None:
+    """Claude answers "JSON only" with a fenced block; the drafts must not be dropped."""
+    for fenced in (
+        f"```json\n{_ENVELOPE}\n```",
+        f"```\n{_ENVELOPE}\n```",
+        f"  ```JSON\r\n{_ENVELOPE}```\n",
+    ):
+        result = parse_assistant_response(fenced)
+
+        assert result.reply == "Drafted it."
+        assert result.draft_deltas[0].artifact["name"] == "classifier"
+
+
+def test_prose_around_a_code_fence_stays_a_plain_reply() -> None:
+    """Only a fence around the whole reply is an envelope; prose with an example is not parsed."""
+    text = f"Here is the envelope I would send:\n```json\n{_ENVELOPE}\n```"
+
+    result = parse_assistant_response(text)
+
+    assert result.reply == text
+    assert result.draft_deltas == []

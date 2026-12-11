@@ -39,6 +39,6 @@ endpoints:
     endpoint_type: llm/v1/chat
     model:
       provider: anthropic
-      name: claude-3-5-sonnet-20241022
+      name: claude-sonnet-5-5
       config:
         anthropic_api_key: $ANTHROPIC_API_KEY

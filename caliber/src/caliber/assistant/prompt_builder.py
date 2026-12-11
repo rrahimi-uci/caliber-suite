@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any
 
 from pydantic import ValidationError
@@ -28,7 +29,15 @@ _DRAFT_DELTA_FORMAT = (
     "`variables`, and each variable must appear in the template.\n"
     '- skill: {"name": "...", "description": "...", "prompt": "the skill instructions", "metadata": {}}.\n'
     '- tool: {"name": "snake_case_name", "description": "...", "source": "Python source defining the '
-    'function", "input_schema": {JSON Schema}, "output_schema": {JSON Schema}}. Never put secrets in source.\n'
+    'function", "input_schema": {JSON Schema}, "output_schema": {JSON Schema}, '
+    '"tests": [{"name": "...", "input": {"arg": "value"}, "expected": <exact return value>}]}. '
+    "Include `tests` covering normal cases and every boundary or error case: CALIBER runs them in its "
+    "sandbox before anything is published, and a reviewer will not approve a tool without them. "
+    "The source runs in CALIBER's restricted tool sandbox: write no import statements (the modules "
+    "datetime, json, math, re and statistics are already in scope, so use datetime.date, not "
+    "`from datetime import date`), use only basic builtins (no TypeError, getattr, type or open), "
+    "and never touch an attribute whose name starts with an underscore. "
+    "Never put secrets in source.\n"
     '- workflow: {"name": "...", "description": "...", "manifest": {"version": "1.0", "nodes": {...}}}.\n'
     '- mcp_server: {"name": "...", "transport": "stdio" | "sse" | "streamable-http", "command": "...", '
     '"args": [...]} for stdio, or "uri" instead of "command" for sse / streamable-http.'
@@ -78,6 +87,7 @@ def build_assistant_system_prompt(request: AssistantTurnRequest) -> str:
             "Begin authoring an artifact only after the user has clearly said what they want to build; if their request is vague, ask a brief clarifying question first.",
             "Only produce structured JSON output when you are actively creating or modifying an artifact.",
             'When creating artifacts, respond with a JSON object containing {"reply": "...", "questions": [...], "draft_deltas": [...], "done": false/true}. Otherwise, respond in plain text.',
+            "When you respond with that JSON object it must be your entire response: put everything you want to say in `reply`, with no text before or after the object and no code fence around it.",
             "Every draft_delta artifact_type must be exactly one of: tool, skill, prompt, workflow, or mcp_server, and must match the active Artifact type. File formats such as csv, json, pdf, and markdown are not CALIBER artifact types; provide requested file content in reply unless an available tool can persist it.",
             _DRAFT_DELTA_FORMAT,
         ]
@@ -122,6 +132,22 @@ def build_assistant_system_prompt(request: AssistantTurnRequest) -> str:
     return "\n\n".join(parts)
 
 
+_JSON_FENCE_RE = re.compile(r"\A```(?:json|JSON)?[ \t]*\r?\n(?P<body>.*?)\r?\n?```\s*\Z", re.DOTALL)
+
+
+def _strip_json_fence(content: str) -> str:
+    """Return the envelope inside one Markdown code fence that wraps the whole reply.
+
+    Claude models often answer "JSON only" with a fenced block. Without this the envelope was
+    shown to the user as raw JSON and its drafts and questions were silently dropped. Only a
+    fence around the entire reply is removed; a reply with prose around a fence stays prose.
+    """
+    if not isinstance(content, str):
+        return content
+    match = _JSON_FENCE_RE.match(content.strip())
+    return match.group("body") if match else content
+
+
 def parse_assistant_response(content: str) -> AssistantTurnResult:
     """Parse a structured assistant envelope without losing a valid reply.
 
@@ -131,7 +157,7 @@ def parse_assistant_response(content: str) -> AssistantTurnResult:
     while requested content in ``reply`` still reaches the user.
     """
     try:
-        data = json.loads(content)
+        data = json.loads(_strip_json_fence(content))
     except (json.JSONDecodeError, TypeError):
         return AssistantTurnResult(reply=content)
     if not isinstance(data, dict) or "reply" not in data:
