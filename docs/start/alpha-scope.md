@@ -21,7 +21,9 @@ tags:
 > **Historical page (reviewed 2026-11-01).** This is the scope of the `0.1.0a1` alpha and stays as written. The
 > `caliber-v0.1.0a1` tag and its wheels were published as a GitHub pre-release on 2026-10-23; the packages are not on
 > PyPI. What `main` supports under the Beta work, per adapter and with its evidence, is on
-> [Beta scope](beta-scope.md); nothing on this page promotes an area to supported.
+> [Beta scope](beta-scope.md); nothing on this page promotes an area to supported. For a plain list of what `main`
+> does today, what needs configuration and which limitations below have changed, read
+> [Alpha: what you get today](../reports/alpha/alpha-main-release-notes.md).
 
 CALIBER `0.1.0a1` is an alpha. This page says what it does, what it does not do, and what to
 watch for, so you judge it against what it claims. It is the short version of the
@@ -196,7 +198,7 @@ These are real and deliberate for the alpha. Read them before you rely on the pr
   workflow storage or the secret-encryption key. See [Backup and recovery](../operate/backup-and-recovery.md).
 - **No upgrade guarantees** from earlier tags, and the packages are not on PyPI. Build wheels from a
   checkout, or use the wheels of the `caliber-v0.1.0a1` pre-release.
-- **Preview areas may change** or be removed without notice. They are off by default; see [Feature flags](#feature-flags).
+- **Preview areas may change** or be removed without notice. Aria is on by default and the other three are off; see [Feature flags](#feature-flags).
 
 ## Where to go next
 

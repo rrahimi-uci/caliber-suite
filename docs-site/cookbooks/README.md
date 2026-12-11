@@ -1,6 +1,6 @@
 # CALIBER Cookbooks
 
-Twenty build-along labs (numbered 01 to 16 and 18 to 21; 17 is a standalone SDK automation, `cookbook_17_financial_analysis.py`, with no
+Twenty-one build-along labs (numbered 01 to 16 and 18 to 22; 17 is a standalone SDK automation, `cookbook_17_financial_analysis.py`, with no
 catalog entry and no lab folder) that teach the CALIBER platform end-to-end. Each lab was run for real, step by step, against a disposable server
 (`scripts/cookbook-env.sh`) through the API and through the browser, and its README says which parts run on the alpha's default
 **simulated** model and evaluator and which are real. Every lab is also a versioned system example: with `CALIBER_FEATURE_COOKBOOKS=true`
@@ -14,7 +14,7 @@ the product does not represent an unavailable dependency as ready. The generated
 > **🎓 Training guide:** open [`../m-16-cookbooks.html`](../m-16-cookbooks.html) — a
 > polished, self-contained HTML guide with refreshed names, step-by-step UI
 > walkthroughs, Mermaid flow diagrams, UI mockups, asset tables, and quality
-> gates for all 20 cookbooks. (It is generated from `training/content.py` and each lab's `training-steps.json`:
+> gates for all 21 cookbooks. (It is generated from `training/content.py` and each lab's `training-steps.json`:
 > `node docs-site/build-docs.mjs` rebuilds it, or run `python3 docs-site/cookbooks/training/build.py` for the cookbook pages alone.)
 >
 > **Start here:** [`FEASIBILITY.md`](FEASIBILITY.md) is the verified capability

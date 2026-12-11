@@ -145,7 +145,7 @@ gh release download caliber-v0.1.0a1 --dir /tmp/caliber-release
 scripts/verify-alpha-install.sh --python python3.12 --wheel-dir /tmp/caliber-release</code></pre>
 <p>It installs the SDK, the CLI and the server from the wheels, migrates, starts MLflow and CALIBER, then asserts readiness, an admin login, a project, a prompt and a real registry write. If it fails, the release is broken: pull it (below) and fix forward.</p>
 <h2 id="housekeeping">Housekeeping<a class="anchor" href="#housekeeping" aria-hidden="true" tabindex="-1">#</a></h2>
-<p>The first tag, <code>caliber-v0.0.1</code>, was published as a normal release with no assets and holds the "Latest" badge. Mark it as a prerelease so that the badge is not claimed by something that cannot be installed:</p>
+<p>The first tag, <code>caliber-v0.0.1</code>, was published as a normal release with no assets. It was marked as a prerelease on 2026-10-24, together with <code>caliber-v0.1.0a1</code>, so no release holds the "Latest" badge. Every alpha keeps that rule: publish it with <code>--prerelease --latest=false</code>, and if an old release ever claims "Latest" again, demote it:</p>
 <pre class="language-bash"><code class="language-bash">gh release edit caliber-v0.0.1 --prerelease --latest=false</code></pre>
 <h2 id="pulling-a-bad-release">Pulling a bad release<a class="anchor" href="#pulling-a-bad-release" aria-hidden="true" tabindex="-1">#</a></h2>
 <p>Never reuse a tag number. Delete the release and the tag, then release the fix as the next number (<code>0.1.0a2</code>):</p>

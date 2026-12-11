@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CALIBER : Contextual Adaptive Lifecycle for Intelligent Build, Evaluation, and Refinement</title>
   <meta name="description"
-    content="CALIBER is an MLflow-integrated control plane for trusted agentic workflows. Design, verify, calibrate, evaluate, publish, and observe prompts, tools, skills, workflows, and knowledge bases (plus MCP servers, OpenAPI integrations, cookbooks and the Aria assistant, which are preview areas that are off by default) from one browser platform, deployed as a standalone service. This is an alpha: the default language model and evaluator are simulated.">
+    content="CALIBER is an MLflow-integrated control plane for trusted agentic workflows. Design, verify, calibrate, evaluate, publish, and observe prompts, tools, skills, workflows, and knowledge bases (plus the Aria copilot, a preview that is on by default, and MCP servers, OpenAPI integrations and cookbooks, preview areas that are off by default) from one browser platform, deployed as a standalone service. This is an alpha: without a model key the language model and evaluator are simulated and say so.">
   <link rel="icon" type="image/png" href="../caliber-icon.png">
   <script>
     // Resolve theme before first paint to avoid a flash of the wrong mode.
@@ -84,11 +84,13 @@
             asset family exposes the lifecycle controls it actually implements.
           </p>
           <p>
-            <strong>Release status:</strong> The <code>0.1.0a1</code> code is prepared on main; the
-            <code>caliber-v0.1.0a1</code> prerelease and its downloadable wheels are still pending.
-            The default LLM and evaluator are simulated. Read the
-            <a href="m-61-alpha-scope.html">alpha scope and limitations</a> and
-            <a href="m-60-alpha-install.html">install guide</a> before use.
+            <strong>Release status:</strong> The <code>0.1.0a1</code> alpha was published on 2026-10-23 as the
+            <code>caliber-v0.1.0a1</code> GitHub prerelease, with downloadable wheels (it is not on PyPI). The Docker
+            quickstart builds <code>main</code>, which has moved on since: read
+            <a href="m-70-alpha-release-notes-main.html">what you get today</a>, the
+            <a href="m-61-alpha-scope.html">alpha scope and limitations</a> and the
+            <a href="m-60-alpha-install.html">install guide</a> before use. Without a model key the LLM and evaluator
+            are simulated and labelled as such.
           </p>
           <div class="hero-cta">
             <a class="btn" href="m-37-five-minute-quickstart.html">5-minute quickstart</a>
@@ -96,6 +98,7 @@
             <a class="btn btn-secondary" href="m-30-choose-your-path.html">Choose your path</a>
             <a class="btn btn-secondary" href="#reference">Browse docs</a>
             <a class="btn btn-secondary" href="m-16-cookbooks.html">Examples</a>
+            <a class="btn btn-secondary" href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">Watch the overview</a>
           </div>
           <div class="hero-highlights">
             <div class="hero-highlight">
@@ -108,7 +111,7 @@
             </div>
             <div class="hero-highlight">
               <strong>Govern &amp; observe</strong>
-              <span>Runtime approvals, RBAC, durable prompt-release recovery, MLflow tracing, and a preview Aria assistant that is off by default (enable with CALIBER_FEATURE_ARIA) and needs a configured engine.</span>
+              <span>Runtime approvals, RBAC, durable prompt-release recovery, MLflow tracing, and the Aria copilot (a preview, on by default; it needs an OpenAI or Anthropic key) with approval modes from Ask first to Full autonomy.</span>
             </div>
           </div>
         </section>
@@ -310,8 +313,8 @@
                 </a>
                 <a class="ref-card ref-row" href="m-46-use-aria-assistant.html">
                   <span class="ref-row-kicker">Use CALIBER</span>
-                  <span class="ref-row-title">Aria assistant (preview, off by default)</span>
-                  <span class="ref-row-summary">The supervised assistant path for sessions, tool use, approvals, and review boundaries. Enable with CALIBER_FEATURE_ARIA.</span>
+                  <span class="ref-row-title">Aria assistant (preview, on by default)</span>
+                  <span class="ref-row-summary">The supervised assistant path for sessions, tool use, approval modes, and review boundaries. Turn it off with CALIBER_FEATURE_ARIA=false.</span>
                 </a>
                 <a class="ref-card ref-row" href="m-33-trust-and-governance.html">
                   <span class="ref-row-kicker">Use CALIBER</span>
@@ -624,6 +627,16 @@
                 <p>Presentation-grade summaries for sharing CALIBER outside the core documentation flow.</p>
               </div>
               <div class="ref-list">
+                <a class="ref-card ref-row" href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">
+                  <span class="ref-row-kicker">Collateral</span>
+                  <span class="ref-row-title">Narrated overview video</span>
+                  <span class="ref-row-summary">A narrated tour of CALIBER: the problem it solves, the product, the architecture, and how to try the alpha.</span>
+                </a>
+                <a class="ref-card ref-row" href="m-70-alpha-release-notes-main.html">
+                  <span class="ref-row-kicker">Release notes</span>
+                  <span class="ref-row-title">Alpha: what you get today</span>
+                  <span class="ref-row-summary">What main does now, what needs configuration, what is preview or planned, and Aria's autonomy levels in one table.</span>
+                </a>
                 <a class="ref-card ref-row" href="presentation.html">
                   <span class="ref-row-kicker">Collateral</span>
                   <span class="ref-row-title">Product presentation</span>

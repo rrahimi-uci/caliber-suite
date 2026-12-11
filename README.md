@@ -37,13 +37,16 @@ MLflow server process is not supported.
 ## What the Alpha (0.1.0a1) supports
 
 This is an **alpha**. The table says what to rely on; [Alpha scope and limitations](docs/start/alpha-scope.md)
-is the authoritative version.
+is the authoritative version for the `0.1.0a1` tag. The Docker quickstart below builds **`main`**, which has moved on
+since that tag (the installer under [Without Docker](#without-docker) installs the tag);
+[What you get today](docs/reports/alpha/alpha-main-release-notes.md) lists what `main` adds, what needs configuration
+and what is still planned.
 
 | Tier | What is in it |
 | --- | --- |
 | **Core journey** (proven in CI on every change) | Prompts, test sets, evaluations, calibration, review and Apply, projects and roles, access tokens, the audit log, the release timeline, readiness |
 | **Also in the alpha** | Skills, tools (for trusted authors), workflows (studio, queued runs, approvals), knowledge bases, the object-store console, judges, observability, the LLM gateway page, the Python SDK and `caliberctl` |
-| **Preview, on by default** | **Aria**, the assistant (chat, plans and the helpers inside the prompt workspace) |
+| **Preview, on by default** | **Aria**, the assistant (chat, plans, drafts with approval modes from *Ask first* to *Full autonomy*, and the helpers inside the prompt workspace); the two agent-run modes need reviewer and release identities configured |
 | **Preview, off by default** | MCP servers and OpenAPI integrations (`CALIBER_FEATURE_INTEGRATIONS`), the cookbook gallery (`CALIBER_FEATURE_COOKBOOKS`), release-candidate signoff and workspace releases (`CALIBER_FEATURE_RELEASE_CANDIDATES`) |
 | **Not in the alpha** | Memory, and trace-to-refinement automation: nothing watches production traces, and verifying an item in a queue does not start a job |
 
@@ -176,7 +179,7 @@ python -c 'from caliber_sdk import CaliberClient; print(CaliberClient().whoami()
 
 ## Cookbooks
 
-Twenty hands-on labs, each a complete user workflow with its own sample data, a runnable SDK script, a browser
+Twenty-one hands-on labs (01–16 and 18–22), each a complete user workflow with its own sample data, a runnable SDK script, a browser
 test (where the feature has a UI) and a step-by-step README: [`docs-site/cookbooks/`](docs-site/cookbooks/README.md).
 They are the best way to learn the platform, and they run against a disposable stack that does not touch the one
 you started above.
@@ -214,6 +217,7 @@ and what is simulated.
 | 18 Projects, Roles, Tokens & Audit | team setup and access control | none |
 | 20 Metered LLM Gateway | gateway discovery, model pricing, exact usage cost | none (`--real-llm`) |
 | 21 Workspace Source-to-Release | revisions, change requests, release gate (API-first, no UI) | `release_candidates` |
+| 22 Governed Evidence Review | the reference profile: exact-intent approval by a distinct person, a verified receipt, evidence export and replay | `release_candidates`, plus `CALIBER_PROFILE=reference` and the settings in its README |
 
 (Lab 17 is a standalone SDK script, `sdk/caliber-sdk/examples/cookbooks/cookbook_17_financial_analysis.py`.)
 To run every lab: `scripts/cookbook-run-all.sh`.
@@ -318,8 +322,10 @@ Read these before relying on the alpha; the full list is in [Alpha scope](docs/s
 - With no key, the LLM and the evaluator are simulated (and labelled) — the offline default. Evaluations are
   refused on the simulated stack rather than faked.
 - Apply has no two-person rule by default: one owner or editor can review and apply a candidate, even one they requested. `CALIBER_APPLY_REQUIRE_DISTINCT_APPROVER=true` requires a different account, and the reference profile requires it.
-- Traces and MLflow data are not scoped to a project: anyone who can sign in can read them.
-- Workspace release evaluations have no executor; the cookbook for that area demonstrates the boundary.
+- CALIBER's trace views are scoped to the projects you can see, but MLflow's own UI and API (port 5000) are not:
+  anyone who can reach MLflow can read every trace there.
+- Workspace release evaluations run only when you opt in (`CALIBER_FEATURE_RELEASE_CANDIDATES=true` and
+  `CALIBER_WORKSPACE_RELEASE_EVALUATOR_ENABLED=true`); signoff still records a decision and deploys nothing.
 - Tools run in a process sandbox, not a container: register tools only from authors you trust.
 - Knowledge bases need an S3-compatible store and, for real embeddings, the `knowledge-local` extra.
 - No HA, SSO or MFA, and the packages are not on PyPI yet (install from a checkout or the release wheels).
@@ -335,8 +341,8 @@ research, dated reports and planning archives, or to choose a home for new docum
 | **Use it** | [Prompts](docs/use/prompts.md) · [Skills](docs/use/skills.md) · [Tools](docs/use/tools.md) · [Workflows](docs/use/workflows.md) · [Knowledge bases](docs/use/knowledge-bases.md) · [Aria](docs/use/aria-assistant.md) |
 | **Integrate** | [SDK guide](docs/sdk/guide.md) · [REST API](docs/api/overview.md) · [CLI](docs/sdk/cli.md) |
 | **Operate** | [Local bring-up](docs/operate/local-bring-up.md) · [Configuration](docs/operate/configuration-and-provider-setup.md) · [Health and readiness](docs/operate/health-and-readiness.md) · [Releasing](docs/operate/releasing.md) |
-| **Understand** | [`ARCHITECTURE.md`](ARCHITECTURE.md) · [Alpha feature coverage matrix](docs/reports/alpha/alpha-feature-coverage-matrix.md) · [Release notes](docs/reports/alpha/release-0.1.0a1-notes.md) · [Changelog](caliber/CHANGELOG.md) |
-| **Browse** | the [documentation site](docs-site/index.html) (also served in the app at `/caliber/docs/`) · published at [rrahimi-uci.github.io/caliber-suite](https://rrahimi-uci.github.io/caliber-suite/) |
+| **Understand** | [`ARCHITECTURE.md`](ARCHITECTURE.md) · [Alpha feature coverage matrix](docs/reports/alpha/alpha-feature-coverage-matrix.md) · Release notes: [0.1.0a1](docs/reports/alpha/release-0.1.0a1-notes.md) and [main today](docs/reports/alpha/alpha-main-release-notes.md) · [Changelog](caliber/CHANGELOG.md) |
+| **Browse** | the [documentation site](docs-site/index.html) (also served in the app at `/caliber/docs/`) · published at [rrahimi-uci.github.io/caliber-suite](https://rrahimi-uci.github.io/caliber-suite/) · the [narrated overview video](https://rrahimi-uci.github.io/caliber-suite/overview-video.html) |
 
 ## Design principles
 
