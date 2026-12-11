@@ -1292,7 +1292,7 @@ class CaliberConfig(BaseModel):
         default="",
         description=(
             "Model id for the assistant engine. Empty means use the resolved "
-            "provider's default (OpenAI gpt-5.6-luna / Anthropic claude-sonnet-4)."
+            "provider's default (OpenAI gpt-5.6-luna / Anthropic claude-sonnet-5-5)."
         ),
     )
     assistant_reasoning: ReasoningEffort = Field(

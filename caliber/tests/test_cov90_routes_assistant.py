@@ -357,11 +357,17 @@ def test_update_config_rejects_unknown_model(client: TestClient) -> None:
 
 
 def test_update_config_switches_to_anthropic_model(client: TestClient) -> None:
-    resp = client.patch(f"{PREFIX}/config", json={"model": "claude-sonnet-4-20250514"})
+    resp = client.patch(f"{PREFIX}/config", json={"model": "claude-sonnet-5-5"})
     assert resp.status_code == 200, resp.text
     data = resp.json()["data"]
     assert data["provider"] == "anthropic"
     assert data["engine"] == "anthropic"
+
+
+def test_update_config_no_longer_offers_a_retired_claude_model(client: TestClient) -> None:
+    """Anthropic retired claude-sonnet-4-20250514 on 2026-06-15; choosing it would 404 every turn."""
+    resp = client.patch(f"{PREFIX}/config", json={"model": "claude-sonnet-4-20250514"})
+    assert resp.status_code == 400
 
 
 def test_update_config_switches_to_openai_model(client: TestClient) -> None:

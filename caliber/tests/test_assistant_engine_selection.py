@@ -91,3 +91,24 @@ class TestAssistantModelKwargs:
     def test_an_openai_model_name_is_dropped_for_the_anthropic_engine(self) -> None:
         """An Anthropic-only deployment inherits the shipped OpenAI default; Claude rejects it."""
         assert _assistant_model_kwargs("anthropic", "gpt-5.6-luna") == {}
+
+
+def test_the_claude_defaults_are_models_anthropic_still_serves() -> None:
+    """Every Claude id the product offers or falls back to must be a current model.
+
+    The previous default and list (Sonnet 4, Opus 4, 3.5 Sonnet, 3.5 Haiku) were retired by
+    Anthropic in 2026, so every Aria turn on the Anthropic engine failed with a 404.
+    """
+    from caliber.assistant.anthropic_engine import AnthropicAssistantEngine
+    from caliber.model_defaults import DEFAULT_ANTHROPIC_MODEL
+    from caliber.routes import assistant as assistant_routes
+
+    retired = ("claude-sonnet-4", "claude-opus-4", "claude-3-5-", "claude-3-")
+    offered = [
+        m["id"] for m in assistant_routes._BUILTIN_AVAILABLE_MODELS if m["provider"] == "anthropic"
+    ]
+
+    assert DEFAULT_ANTHROPIC_MODEL in offered
+    assert assistant_routes._DEFAULT_MODEL_BY_PROVIDER["anthropic"] == DEFAULT_ANTHROPIC_MODEL
+    assert AnthropicAssistantEngine(api_key="k")._model == DEFAULT_ANTHROPIC_MODEL
+    assert not [m for m in offered if m.startswith(retired)]

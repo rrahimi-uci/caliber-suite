@@ -24,6 +24,7 @@ from caliber.assistant.models import (
 )
 from caliber.assistant.prompt_builder import build_assistant_system_prompt, parse_assistant_response
 from caliber.config import provider_request_timeout
+from caliber.model_defaults import DEFAULT_ANTHROPIC_MODEL
 
 if TYPE_CHECKING:
     from caliber.assistant.tools import AssistantToolDispatcher
@@ -40,11 +41,15 @@ class AnthropicAssistantEngine:
     # Bounded so a model that keeps requesting tools can't loop forever; high
     # enough for a real run -> observe -> fix -> re-run loop within a turn.
     _MAX_TOOL_ITERATIONS = 8
+    # Current Claude models think by default and the thinking counts against ``max_tokens``.
+    # 4096 cut a tool draft (source plus a dozen sandbox tests) off mid-JSON, so the user saw
+    # a half envelope as the reply. 16000 stays well under the SDK's non-streaming timeout.
+    _MAX_OUTPUT_TOKENS = 16000
 
     def __init__(
         self,
         *,
-        model: str = "claude-sonnet-4-20250514",
+        model: str = DEFAULT_ANTHROPIC_MODEL,
         api_key: str | None = None,
         api_key_env: str = "ANTHROPIC_API_KEY",
     ) -> None:
@@ -95,6 +100,15 @@ class AnthropicAssistantEngine:
             if role not in ("user", "assistant"):
                 role = "user"
             messages.append({"role": role, "content": msg.get("content", "")})
+        # The service usually stores the user's message in ``history`` before the turn; callers
+        # that only set ``user_message`` (the draft reviewer, prompt generation) would otherwise
+        # send Claude no user turn at all and get "at least one message is required".
+        if request.user_message and not (
+            messages
+            and messages[-1]["role"] == "user"
+            and messages[-1]["content"] == request.user_message
+        ):
+            messages.append({"role": "user", "content": request.user_message})
 
         tools = _to_anthropic_tools(toolset.specs()) if toolset is not None else None
         executed: list[AssistantToolCall] = []
@@ -105,6 +119,10 @@ class AnthropicAssistantEngine:
             for _ in range(self._MAX_TOOL_ITERATIONS):
                 response = self._create(client, system_prompt, messages, tools=tools)
                 blocks = list(getattr(response, "content", None) or [])
+                stopped = _stopped_early(response)
+                if stopped is not None:
+                    stopped.tool_calls = executed
+                    return stopped
                 tool_uses = [b for b in blocks if getattr(b, "type", None) == "tool_use"]
                 if not tool_uses:
                     result = self._parse_response(_text_of(blocks))
@@ -119,6 +137,10 @@ class AnthropicAssistantEngine:
                 messages.append({"role": "user", "content": tool_results})
             # Iterations exhausted — force a final, tool-free reply.
             final = self._create(client, system_prompt, messages, tools=None)
+            stopped = _stopped_early(final)
+            if stopped is not None:
+                stopped.tool_calls = executed
+                return stopped
             result = self._parse_response(_text_of(list(getattr(final, "content", None) or [])))
             result.tool_calls = executed
             return result
@@ -135,7 +157,7 @@ class AnthropicAssistantEngine:
     ) -> Any:
         kwargs: dict[str, Any] = {
             "model": self._model,
-            "max_tokens": 4096,
+            "max_tokens": self._MAX_OUTPUT_TOKENS,
             "system": system,
             "messages": messages,
         }
@@ -192,6 +214,27 @@ def _to_anthropic_tools(specs: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return tools
 
 
+def _stopped_early(response: Any) -> AssistantTurnResult | None:
+    """A failed turn when Claude stopped before finishing its answer, else ``None``.
+
+    A reply cut off at ``max_tokens`` is half a JSON envelope: parsing it would show the user raw
+    JSON and drop the draft. A refusal has no answer to parse either.
+    """
+    reason = getattr(response, "stop_reason", None)
+    if reason == "max_tokens":
+        logger.warning("Anthropic reply hit max_tokens; the turn is reported as failed")
+        return AssistantTurnResult(
+            reply="My answer was cut off before it was complete. Ask again, or ask for a smaller change.",
+            error="Anthropic reply stopped at max_tokens",
+        )
+    if reason == "refusal":
+        return AssistantTurnResult(
+            reply="Claude declined to answer this request.",
+            error="Anthropic reply stopped with a refusal",
+        )
+    return None
+
+
 def _text_of(blocks: list[Any]) -> str:
     """Concatenate the text from Claude content blocks."""
     return "".join(
@@ -215,6 +258,12 @@ def _assistant_blocks(blocks: list[Any]) -> list[dict[str, Any]]:
                     "input": getattr(b, "input", {}) or {},
                 }
             )
+        elif btype in ("thinking", "redacted_thinking"):
+            # Current models think between tool calls; the API expects those blocks back
+            # unchanged on the next request of the same turn.
+            dump = getattr(b, "model_dump", None)
+            if callable(dump):
+                out.append(dump(exclude_none=True))
         elif btype == "text" or hasattr(b, "text"):
             out.append({"type": "text", "text": getattr(b, "text", "") or ""})
     return out
