@@ -3,26 +3,73 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A narrated overview of the CALIBER Suite.">
+  <meta name="description" content="A narrated, captioned overview of CALIBER: the problem it solves, one real request through Aria's approval modes, the architecture, and how to try the alpha.">
   <title>CALIBER overview video</title>
   <style>
-    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #09111f; color: #e6edf7; }
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, sans-serif; background: #0b0918; color: #f5f1ff; }
     body { max-width: 1120px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
-    a { color: #78b7ff; }
+    a { color: #b9adff; }
     h1 { margin-bottom: .5rem; }
-    p { color: #bfcbda; line-height: 1.6; }
-    video { display: block; width: 100%; margin: 2rem 0 1rem; background: #020617; border: 1px solid #2f4664; border-radius: .75rem; }
+    p, li { color: #cfc4ea; line-height: 1.6; }
+    video { display: block; width: 100%; margin: 2rem 0 1rem; background: #020617; border: 1px solid #3b3166; border-radius: .75rem; }
+    video::cue { font-size: 1.05em; background: rgba(11, 9, 24, .82); }
     .meta { font-size: .95rem; }
+    #chapters { list-style: none; padding: 0; margin: 1.25rem 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .5rem; }
+    #chapters button { width: 100%; text-align: left; font: inherit; color: inherit; background: rgba(139, 123, 255, .1); border: 1px solid rgba(155, 138, 255, .3); border-radius: .6rem; padding: .55rem .75rem; cursor: pointer; }
+    #chapters button:hover, #chapters button:focus-visible { background: rgba(139, 123, 255, .22); }
+    #chapters time { display: inline-block; min-width: 3.2rem; color: #9d90bf; font-variant-numeric: tabular-nums; }
   </style>
 </head>
 <body>
   <p><a href="./">&larr; CALIBER documentation</a></p>
   <h1>CALIBER overview</h1>
-  <p>Watch and listen to a guided introduction to CALIBER's agent-resource lifecycle, governance, and MLflow integration.</p>
-  <video controls preload="metadata" aria-label="Narrated CALIBER overview video">
+  <p>Follow one real request through Aria, CALIBER's built-in copilot, at each of its approval modes: from
+    <em>Ask first</em>, where you run every gate, to <em>Full autonomy</em>, where distinct agent identities review and
+    publish and every step lands in the audit log. Then see the architecture, how CALIBER compares, and what the alpha
+    gives you today.</p>
+  <video id="overview" controls preload="metadata" poster="media/caliber-overview.jpg" aria-label="Narrated CALIBER overview video">
     <source src="media/caliber-overview.mp4" type="video/mp4">
+    <track kind="captions" src="media/caliber-overview.vtt" srclang="en" label="English" default>
+    <track id="chapter-track" kind="chapters" src="media/caliber-overview-chapters.vtt" srclang="en" label="Chapters">
     Your browser cannot play this video. <a href="media/caliber-overview.mp4">Download the MP4</a> instead.
   </video>
-  <p class="meta">Audio is included. <a href="https://github.com/rrahimi-uci/caliber-suite/blob/main/overview-video/narration_script.md">Read the narration script</a>.</p>
+  <ol id="chapters" aria-label="Chapters"></ol>
+  <p class="meta">Narrated, with English captions (on by default). Product footage is a real run against the alpha
+    with a hosted model; waits for the model are sped up and marked. <a href="https://github.com/rrahimi-uci/caliber-suite/blob/main/overview-video/narration_script.md">Read the narration script</a>,
+    with the source of every claim, or see <a href="m-70-alpha-release-notes-main.html">what the alpha gives you today</a>.</p>
+  <script>
+    // Build the chapter list from the chapters track, so it always matches the rendered video.
+    (function () {
+      var video = document.getElementById("overview");
+      var trackEl = document.getElementById("chapter-track");
+      var list = document.getElementById("chapters");
+      function fmt(t) {
+        var m = Math.floor(t / 60), s = Math.floor(t % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function build() {
+        var cues = trackEl.track.cues;
+        if (!cues || list.children.length) return;
+        for (var i = 0; i < cues.length; i++) {
+          (function (cue) {
+            var li = document.createElement("li");
+            var b = document.createElement("button");
+            b.type = "button";
+            b.innerHTML = "<time>" + fmt(cue.startTime) + "</time>";
+            b.appendChild(document.createTextNode(cue.text));
+            b.addEventListener("click", function () {
+              video.currentTime = cue.startTime + 0.01;
+              video.play();
+            });
+            li.appendChild(b);
+            list.appendChild(li);
+          })(cues[i]);
+        }
+      }
+      trackEl.track.mode = "hidden";
+      trackEl.addEventListener("load", build);
+      if (trackEl.readyState === 2) build();
+    })();
+  </script>
 </body>
 </html>

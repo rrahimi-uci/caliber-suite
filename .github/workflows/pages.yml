@@ -61,6 +61,12 @@ jobs:
         run: |
           install -D -m 0644 overview-video/output/caliber.mp4 \
             docs-site/media/caliber-overview.mp4
+          install -D -m 0644 overview-video/output/caliber.vtt \
+            docs-site/media/caliber-overview.vtt
+          install -D -m 0644 overview-video/output/caliber-chapters.vtt \
+            docs-site/media/caliber-overview-chapters.vtt
+          install -D -m 0644 overview-video/output/caliber-poster.jpg \
+            docs-site/media/caliber-overview.jpg
       - name: Stage the test report at /tests/
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

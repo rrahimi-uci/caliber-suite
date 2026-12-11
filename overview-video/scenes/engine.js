@@ -1,0 +1,295 @@
+/*
+ * Deterministic timeline engine for the overview-video scenes.
+ *
+ * The renderer (../generate_video.py) loads scenes.html?scene=<id>, injects the
+ * scene's narration word timings with window.__setCues(words, duration), then
+ * calls window.__seek(t) once per output frame and takes a screenshot. Nothing
+ * here uses wall-clock time, so a render is frame-exact and repeatable.
+ *
+ * Markup contract (on any element inside the active .scene):
+ *   data-at="2.5"         appear 2.5 s into the scene
+ *   data-cue="validate"   appear when the narration speaks this word
+ *                         (case-insensitive, punctuation ignored); add
+ *                         data-cue-n="2" for its second occurrence
+ *   data-out / data-out-cue   same, for disappearing
+ *   data-fx="up|fade|left|zoom|type|pop|draw"   entrance style (default up)
+ *   <img data-clip="name" data-offset="0" data-rate="1">  footage, one extracted frame per output frame
+ *   data-zoom='[[t_or_cue, x, y, scale], ...]'  on a .camera element: pan/zoom keyframes
+ *   data-count-to="42"    a number that counts up over 1 s after it appears
+ */
+(function () {
+  "use strict";
+  var words = [];
+  var duration = 10;
+
+  function norm(s) {
+    return String(s || "").toLowerCase().replace(/[^a-z0-9%\-]/g, "");
+  }
+
+  function cueTime(cue, n) {
+    if (cue === undefined || cue === null || cue === "") return null;
+    if (/^-?[0-9.]+$/.test(String(cue))) return parseFloat(cue);
+    var want = norm(cue);
+    var seen = 0;
+    var target = parseInt(n || "1", 10);
+    for (var i = 0; i < words.length; i++) {
+      if (norm(words[i].text) === want || norm(words[i].text).indexOf(want) === 0) {
+        seen += 1;
+        if (seen === target) return words[i].start;
+      }
+    }
+    console.warn("cue not found: " + cue);
+    return null;
+  }
+
+  function timeOf(el, attrAt, attrCue, attrN) {
+    var at = el.getAttribute(attrAt);
+    if (at !== null) return parseFloat(at);
+    var cue = el.getAttribute(attrCue);
+    if (cue !== null) {
+      var off = parseFloat(el.getAttribute("data-cue-offset") || "0");
+      var t = cueTime(cue, el.getAttribute(attrN));
+      return t === null ? null : t + off;
+    }
+    return null;
+  }
+
+  function ease(x) {
+    x = Math.max(0, Math.min(1, x));
+    return 1 - Math.pow(1 - x, 3);
+  }
+
+  function applyFx(el, p, fx) {
+    var e = ease(p);
+    switch (fx) {
+      case "fade":
+        el.style.opacity = e;
+        el.style.transform = "";
+        break;
+      case "left":
+        el.style.opacity = e;
+        el.style.transform = "translateX(" + (1 - e) * -60 + "px)";
+        break;
+      case "zoom":
+        el.style.opacity = e;
+        el.style.transform = "scale(" + (0.85 + 0.15 * e) + ")";
+        break;
+      case "pop":
+        var s = p < 1 ? 0.6 + 0.5 * e - 0.1 * Math.sin(Math.PI * e) : 1;
+        el.style.opacity = Math.min(1, p * 3);
+        el.style.transform = "scale(" + s + ")";
+        break;
+      case "draw":
+        el.style.opacity = 1;
+        el.style.clipPath = "inset(0 " + (1 - e) * 100 + "% 0 0)";
+        break;
+      case "type":
+        var full = el.getAttribute("data-full");
+        if (full === null) {
+          full = el.textContent;
+          el.setAttribute("data-full", full);
+        }
+        var cps = parseFloat(el.getAttribute("data-cps") || "38");
+        el.style.opacity = p > 0 ? 1 : 0;
+        el.textContent = full.slice(0, Math.floor(el.__elapsed * cps));
+        break;
+      default:
+        el.style.opacity = e;
+        el.style.transform = "translateY(" + (1 - e) * 36 + "px)";
+    }
+  }
+
+  // Footage is played from frames the renderer extracted beforehand
+  // (output/build/frames/<clip>/NNNNN.jpg plus meta.json), so every output
+  // frame shows exactly the source frame its time calls for. Headless
+  // Chromium cannot decode H.264 and seeks compressed video imprecisely.
+  var FRAMES_ROOT = "../output/build/frames/";
+
+  // data-offset / data-until accept a number of seconds or the name of a mark
+  // the capture script recorded (e.g. "sent", "done").
+  function clipTime(meta, value, fallback) {
+    if (value === null || value === undefined || value === "") return fallback;
+    if (/^-?[0-9.]+$/.test(value)) return parseFloat(value);
+    var parts = value.split("+");
+    var base = meta.marks && meta.marks[parts[0]];
+    if (base === undefined) {
+      console.warn("unknown clip mark: " + value);
+      return fallback;
+    }
+    return base + (parts[1] ? parseFloat(parts[1]) : 0);
+  }
+
+  function clipFrame(img, t) {
+    var meta = img.__meta;
+    if (!meta) return Promise.resolve();
+    var start = timeOf(img, "data-at", "data-cue", "data-cue-n") || 0;
+    var end = timeOf(img, "data-out", "data-out-cue", "data-out-cue-n");
+    if (end === null) end = duration;
+    var offset = clipTime(meta, img.getAttribute("data-offset"), 0);
+    var until = clipTime(meta, img.getAttribute("data-until"), null);
+    var rate = parseFloat(img.getAttribute("data-rate") || "1");
+    if (until !== null) {
+      // Fit the clip segment [offset, until] to the time the image is on screen,
+      // ending a little early so its last frame holds briefly.
+      rate = Math.max(0.5, Math.min(4, (until - offset) / Math.max(1, end - start - 0.6)));
+    }
+    var local = Math.max(0, (t - start) * rate + offset);
+    if (until !== null) local = Math.min(local, until);
+    var n = Math.min(meta.count, Math.max(1, Math.floor(local * meta.fps) + 1));
+    var host = img.closest(".footage");
+    var ff = host && host.querySelector(".ff");
+    if (ff) {
+      var fast = (meta.fast_forward || []).some(function (r) {
+        return local >= r[0] && local <= r[1];
+      });
+      ff.style.opacity = fast && t >= start && t < end ? 1 : 0;
+    }
+    var src = FRAMES_ROOT + img.getAttribute("data-clip") + "/" + String(n).padStart(5, "0") + ".jpg";
+    if (img.__src === src) return Promise.resolve();
+    img.__src = src;
+    img.src = src;
+    return img.decode().catch(function () {});
+  }
+
+  function camera(el, t) {
+    var frames;
+    try {
+      frames = JSON.parse(el.getAttribute("data-zoom"));
+    } catch (e) {
+      return;
+    }
+    var pts = frames
+      .map(function (f) {
+        return { t: cueTime(f[0]) === null ? 0 : cueTime(f[0]), x: f[1], y: f[2], s: f[3] };
+      })
+      .sort(function (a, b) {
+        return a.t - b.t;
+      });
+    var cur = pts[0];
+    var nxt = null;
+    for (var i = 0; i < pts.length; i++) {
+      if (pts[i].t <= t) cur = pts[i];
+      else {
+        nxt = pts[i];
+        break;
+      }
+    }
+    var x = cur.x,
+      y = cur.y,
+      s = cur.s;
+    // Each keyframe is reached by a 0.9 s eased move that starts at its time.
+    var prev = null;
+    for (var j = 0; j < pts.length; j++) if (pts[j].t <= t) prev = j;
+    if (prev !== null && prev > 0) {
+      var a = pts[prev - 1],
+        b = pts[prev];
+      var p = ease((t - b.t) / 0.9);
+      x = a.x + (b.x - a.x) * p;
+      y = a.y + (b.y - a.y) * p;
+      s = a.s + (b.s - a.s) * p;
+    }
+    // (x, y) is the focus point in 0..1 of the element; scale s zooms about it.
+    el.style.transformOrigin = x * 100 + "% " + y * 100 + "%";
+    el.style.transform = "scale(" + s + ")";
+    void nxt;
+  }
+
+  window.__setCues = function (w, d) {
+    words = w || [];
+    duration = d || duration;
+  };
+
+  window.__seek = async function (t) {
+    var scene = document.querySelector(".scene.active");
+    if (!scene) return;
+    scene.querySelectorAll("[data-at],[data-cue]").forEach(function (el) {
+      var tin = timeOf(el, "data-at", "data-cue", "data-cue-n");
+      var tout = timeOf(el, "data-out", "data-out-cue", "data-out-cue-n");
+      var fx = el.getAttribute("data-fx") || "up";
+      var dur = parseFloat(el.getAttribute("data-dur") || (fx === "draw" ? "1.2" : "0.7"));
+      if (tin === null) tin = 0;
+      el.__elapsed = Math.max(0, t - tin);
+      var p = (t - tin) / dur;
+      if (t < tin) {
+        el.style.opacity = 0;
+        if (fx === "type") el.textContent = "";
+        return;
+      }
+      applyFx(el, Math.min(1, p), fx);
+      if (tout !== null && t >= tout) {
+        el.style.opacity = Math.max(0, 1 - (t - tout) / 0.4);
+      }
+      var countTo = el.getAttribute("data-count-to");
+      if (countTo !== null) {
+        var dec = parseInt(el.getAttribute("data-decimals") || "0", 10);
+        var v = parseFloat(countTo) * ease((t - tin) / 1.0);
+        el.textContent = (el.getAttribute("data-prefix") || "") + v.toFixed(dec) + (el.getAttribute("data-suffix") || "");
+      }
+    });
+    scene.querySelectorAll(".camera[data-zoom]").forEach(function (el) {
+      camera(el, t);
+    });
+    var clips = scene.querySelectorAll("img[data-clip]");
+    for (var i = 0; i < clips.length; i++) await clipFrame(clips[i], t);
+    var bar = document.querySelector(".progress-fill");
+    if (bar && window.__progress) bar.style.width = window.__progress(t) * 100 + "%";
+    // Fade through the background colour at both ends of every scene, so the
+    // concatenated scenes read as deliberate cuts rather than jumps.
+    var fader = document.getElementById("fader");
+    if (fader) {
+      var fin = window.__fadeIn === undefined ? 0.3 : window.__fadeIn;
+      var fout = window.__fadeOut === undefined ? 0.3 : window.__fadeOut;
+      var a = 0;
+      if (fin > 0 && t < fin) a = 1 - t / fin;
+      if (fout > 0 && t > duration - fout) a = Math.max(a, (t - (duration - fout)) / fout);
+      fader.style.opacity = Math.max(0, Math.min(1, a));
+    }
+  };
+
+  window.__ready = async function () {
+    var clips = document.querySelectorAll(".scene.active img[data-clip]");
+    await Promise.all(
+      Array.prototype.map.call(clips, function (img) {
+        return fetch(FRAMES_ROOT + img.getAttribute("data-clip") + "/meta.json")
+          .then(function (r) {
+            if (!r.ok) throw new Error("missing");
+            return r.json();
+          })
+          .then(function (meta) {
+            img.__meta = meta;
+          })
+          .catch(function () {
+            // A clip that has not been recorded yet renders as a labelled
+            // placeholder, so the rest of the video can still be reviewed.
+            var host = img.closest(".footage");
+            if (host) {
+              host.classList.add("missing");
+              host.setAttribute("data-missing", img.getAttribute("data-clip"));
+            }
+          });
+      })
+    );
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    return true;
+  };
+
+  // ?scene=<id> activates one scene; ?preview=1 plays it in real time.
+  document.addEventListener("DOMContentLoaded", function () {
+    var params = new URLSearchParams(location.search);
+    var id = params.get("scene");
+    var scenes = document.querySelectorAll(".scene");
+    scenes.forEach(function (s) {
+      s.classList.toggle("active", s.id === id || (!id && s === scenes[0]));
+    });
+    if (params.get("preview")) {
+      window.__ready().then(function () {
+        var t0 = performance.now();
+        (function loop() {
+          window.__seek((performance.now() - t0) / 1000).then(function () {
+            requestAnimationFrame(loop);
+          });
+        })();
+      });
+    }
+  });
+})();

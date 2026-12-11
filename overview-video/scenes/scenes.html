@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>CALIBER overview video scenes</title>
+<link rel="stylesheet" href="scenes.css">
+<style>
+  /* ---------- hook ---------- */
+  #hook .diff { width: 1400px; font-family: var(--mono); font-size: 48px; line-height: 1.5; text-align: left; }
+  #hook .diff .del { background: rgba(248,113,113,.16); color: #fecaca; padding: 4px 16px; border-radius: 10px; display:block; }
+  #hook .diff .add { background: rgba(52,211,153,.14); color: #bbf7d0; padding: 4px 16px; border-radius: 10px; display:block; margin-top: 10px; }
+  #hook .stamp { font-size: 44px; font-weight: 700; color: var(--muted); margin-bottom: 18px; }
+  #hook .metric { font-size: 54px; font-weight: 800; margin-top: 36px; }
+  #hook .metric b { font-size: 120px; font-weight: 900; }
+  #hook .tag { position: absolute; right: 56px; top: 40px; font-size: 26px; font-weight: 800; letter-spacing: .16em; color: var(--muted); }
+  #hook .qs { position: absolute; left: 110px; top: 120px; width: 760px; }
+  #hook .q { font-size: 64px; font-weight: 850; margin-bottom: 34px; color: var(--text); }
+  #hook .answers { position: absolute; right: 110px; top: 120px; width: 860px; }
+  #hook .a { display: flex; align-items: center; gap: 26px; font-size: 58px; font-weight: 850; margin-bottom: 40px; }
+  #hook .a .tick { width: 86px; height: 86px; border-radius: 50%; background: rgba(52,211,153,.18); border: 4px solid var(--green); color: var(--green); display: inline-flex; align-items: center; justify-content: center; font-size: 52px; flex: 0 0 auto; }
+  #hook .brand { position: absolute; left: 0; right: 0; bottom: 210px; text-align: center; font-size: 58px; font-weight: 900; letter-spacing: .14em; }
+
+  /* ---------- intro ---------- */
+  #intro .chips { display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; margin-top: 44px; }
+  #intro .loop { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 56px; }
+  #intro .step { font-size: 42px; font-weight: 800; padding: 18px 26px; border-radius: 20px; background: var(--card); border: 2px solid var(--border); }
+  #intro .arrow { font-size: 44px; color: var(--muted); }
+
+  /* ---------- ladder ---------- */
+  #ladder .rungs { display: flex; gap: 26px; margin-top: 46px; align-items: flex-end; }
+  #ladder .rung { flex: 1; border-radius: 26px; background: var(--card); border: 2px solid var(--border); padding: 30px 28px; text-align: left; }
+  #ladder .rung .n { font-size: 40px; font-weight: 900; color: var(--accent2); }
+  #ladder .rung .t { font-size: 46px; font-weight: 900; margin: 8px 0 18px; line-height: 1.08; }
+  #ladder .rung .who { font-size: 34px; line-height: 1.35; color: var(--text2); }
+  #ladder .rung .you { margin-top: 18px; font-size: 34px; font-weight: 800; color: var(--green); line-height: 1.3; }
+  #ladder .rung .cfg { margin-top: 16px; font-size: 30px; font-weight: 700; color: var(--amber); }
+
+  /* ---------- architecture ---------- */
+  #architecture .layer { border-radius: 30px; padding: 24px 32px; text-align: left; }
+  #architecture .cp { background: linear-gradient(135deg, rgba(139,123,255,.34), rgba(34,211,238,.14)); border: 3px solid var(--accent); }
+  #architecture .svc { background: rgba(255,255,255,.05); border: 3px solid rgba(255,255,255,.22); }
+  #architecture .lname { font-size: 46px; font-weight: 900; margin-bottom: 16px; }
+  #architecture .lname small { font-size: 34px; font-weight: 600; color: var(--text2); margin-left: 14px; }
+  #architecture .boxes { display: flex; gap: 18px; flex-wrap: nowrap; }
+  #architecture .box { flex: 1; font-size: 36px; font-weight: 800; padding: 16px 14px; border-radius: 18px; background: rgba(11,9,24,.62); border: 2px solid var(--border); text-align: center; line-height: 1.15; }
+  #architecture .box small { display: block; font-size: 28px; font-weight: 600; color: var(--text2); margin-top: 8px; }
+  #architecture .wire { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 12px 0; font-size: 38px; font-weight: 800; color: var(--cyan); }
+  #architecture .wire .line { width: 220px; height: 4px; background: linear-gradient(90deg, transparent, var(--cyan), transparent); }
+  #architecture .benefits { display: flex; gap: 22px; margin-top: 22px; }
+  #architecture .benefit { flex: 1; font-size: 40px; font-weight: 850; text-align: center; padding: 18px; border-radius: 20px; background: rgba(52,211,153,.12); border: 2px solid rgba(52,211,153,.55); }
+
+  /* ---------- aria ---------- */
+  #aria .modes { display: flex; gap: 22px; margin-top: 30px; }
+  #aria .mode { flex: 1; border-radius: 24px; padding: 26px 28px; background: var(--card); border: 2px solid var(--border); text-align: left; }
+  #aria .mode h3 { font-size: 50px; font-weight: 900; margin-bottom: 10px; }
+  #aria .mode p { font-size: 34px; line-height: 1.35; color: var(--text2); }
+  #aria .tiers { display: flex; gap: 18px; margin-top: 28px; }
+  #aria .tier { flex: 1; font-size: 36px; font-weight: 800; padding: 18px 22px; border-radius: 18px; text-align: center; }
+  #aria .tier small { display: block; font-size: 28px; font-weight: 600; margin-top: 6px; color: var(--text2); }
+  #aria .t-read { background: rgba(34,211,238,.12); border: 2px solid rgba(34,211,238,.5); }
+  #aria .t-safe { background: rgba(52,211,153,.12); border: 2px solid rgba(52,211,153,.5); }
+  #aria .t-mut { background: rgba(251,191,36,.12); border: 2px solid rgba(251,191,36,.5); }
+  #aria .t-never { background: rgba(248,113,113,.14); border: 2px solid rgba(248,113,113,.6); }
+  #aria .facts { display: flex; gap: 22px; margin-top: 28px; justify-content: center; }
+
+  /* ---------- compare ---------- */
+  #compare .rows { display: flex; flex-direction: column; gap: 30px; margin-top: 34px; }
+  #compare .rowc { display: flex; align-items: stretch; gap: 22px; }
+  #compare .cmp { flex: 1; border-radius: 26px; padding: 26px 32px; text-align: left; background: var(--card); border: 2px solid var(--border); }
+  #compare .cmp h3 { font-size: 46px; font-weight: 900; margin-bottom: 10px; }
+  #compare .cmp p { font-size: 36px; line-height: 1.32; color: var(--text2); }
+  #compare .cmp p b { color: var(--text); }
+  #compare .cmp .src { margin-top: 10px; font-size: 24px; color: var(--muted); font-family: var(--mono); }
+  #compare .cmp.us { background: linear-gradient(160deg, rgba(139,123,255,.36), rgba(34,211,238,.12)); border: 3px solid var(--accent); }
+  #compare .cmp.us p { color: var(--text); font-weight: 700; }
+  #compare .to { align-self: center; font-size: 64px; color: var(--accent2); font-weight: 900; }
+
+  /* ---------- alpha ---------- */
+  #alpha .cols { display: flex; gap: 24px; margin-top: 30px; }
+  #alpha .colc { flex: 1; border-radius: 26px; padding: 26px 28px; text-align: left; background: var(--card); border: 2px solid var(--border); }
+  #alpha .colc h3 { font-size: 44px; font-weight: 900; margin-bottom: 16px; }
+  #alpha .colc li { list-style: none; font-size: 34px; line-height: 1.28; color: var(--text); margin-bottom: 14px; padding-left: 34px; position: relative; }
+  #alpha .colc li::before { content: ""; position: absolute; left: 4px; top: 15px; width: 14px; height: 14px; border-radius: 50%; background: currentColor; opacity: .7; }
+  #alpha .colc li small { display: block; font-size: 28px; color: var(--text2); }
+  #alpha .on { border-color: rgba(52,211,153,.6); } #alpha .on h3 { color: var(--green); }
+  #alpha .cfg { border-color: rgba(251,191,36,.6); } #alpha .cfg h3 { color: var(--amber); }
+  #alpha .pre { border-color: rgba(157,144,191,.5); } #alpha .pre h3 { color: var(--muted); }
+  #alpha .foot { margin-top: 26px; font-size: 36px; font-weight: 700; color: var(--text2); text-align: center; }
+
+  /* ---------- cta ---------- */
+  #cta .cmds { margin-top: 40px; width: 1560px; text-align: left; font-family: var(--mono); font-size: 38px; line-height: 1.6; padding: 30px 44px; }
+  #cta .cmds .p { color: var(--accent2); }
+  #cta .links { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; align-items: center; }
+  #cta .links .pill { font-size: 44px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Hook ------------------------------------------------------------- -->
+<section class="scene" id="hook">
+  <div class="tag">ILLUSTRATIVE SCENARIO</div>
+  <div class="safe center" data-at="0" data-out-cue="who" data-fx="fade">
+    <div class="stamp" data-at="0.2">Friday 17:02 · prompt <span class="mono">support-agent</span> edited</div>
+    <div class="diff card" data-at="0.5" data-fx="zoom">
+      <span class="del">- Refunds need a receipt and must be within 30 days.</span>
+      <span class="add" data-cue="tweaks" data-fx="draw">+ Be generous with refunds to keep customers happy.</span>
+    </div>
+    <div class="metric red" data-cue="monday">Monday · refunds approved in error <b data-cue="monday" data-count-to="23" data-suffix="%">0%</b></div>
+  </div>
+  <div class="qs">
+    <div class="q" data-cue="who">Who changed it?</div>
+    <div class="q" data-cue="what">What did it score?</div>
+    <div class="q" data-cue="how">How do I undo it?</div>
+  </div>
+  <div class="answers">
+    <div class="a" data-cue="scored" data-fx="pop"><span class="tick">✓</span>Scored</div>
+    <div class="a" data-cue="approved" data-fx="pop"><span class="tick">✓</span>Approved by a person</div>
+    <div class="a" data-cue="rollback" data-fx="pop"><span class="tick">✓</span>One click to roll back</div>
+  </div>
+  <div class="brand grad" data-cue="caliber" data-fx="fade">CALIBER</div>
+</section>
+
+<!-- 2. Intro ------------------------------------------------------------ -->
+<section class="scene" id="intro">
+  <div class="safe center">
+    <div class="kicker" data-at="0.1">Open source · Apache 2.0 · alpha</div>
+    <div class="h1" style="margin-top:22px" data-at="0.3"><span class="grad">CALIBER</span></div>
+    <div class="h2" style="margin-top:10px" data-cue="control">The control plane for AI agents</div>
+    <div class="lead" style="margin-top:20px" data-cue="beside">runs beside <b style="color:var(--text)">MLflow</b> · governs what an agent is made of</div>
+    <div class="chips">
+      <span class="pill" data-cue="prompts" data-fx="pop">Prompts</span>
+      <span class="pill" data-cue="tools" data-fx="pop">Tools</span>
+      <span class="pill" data-cue="skills" data-fx="pop">Skills</span>
+      <span class="pill" data-cue="workflows" data-fx="pop">Workflows</span>
+      <span class="pill" data-cue="knowledge" data-fx="pop">Knowledge bases</span>
+    </div>
+    <div class="loop">
+      <span class="step" data-cue="author" data-fx="pop">Author</span><span class="arrow" data-cue="author">→</span>
+      <span class="step" data-cue="test" data-fx="pop">Test</span><span class="arrow" data-cue="test">→</span>
+      <span class="step" data-cue="evaluate" data-fx="pop">Evaluate</span><span class="arrow" data-cue="evaluate">→</span>
+      <span class="step" data-cue="review" data-fx="pop">Review</span><span class="arrow" data-cue="review">→</span>
+      <span class="step" data-cue="apply" data-fx="pop">Apply</span><span class="arrow" data-cue="apply">→</span>
+      <span class="step green" data-cue="roll" data-fx="pop">Roll back</span>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Ladder ----------------------------------------------------------- -->
+<section class="scene" id="ladder">
+  <div class="safe">
+    <div class="kicker" data-at="0.1">Aria's approval modes</div>
+    <div class="h2" style="margin-top:14px" data-cue="dial">Autonomy is a dial, <span class="grad">not a leap of faith</span></div>
+    <div class="rungs">
+      <div class="rung" data-at="1.2" style="min-height:420px">
+        <div class="n">1</div><div class="t">Ask first</div>
+        <div class="who">Aria drafts</div>
+        <div class="you">You validate, test, approve, publish</div>
+      </div>
+      <div class="rung" data-at="1.6" style="min-height:470px">
+        <div class="n">2</div><div class="t">Approve for me</div>
+        <div class="who">Aria drafts, validates, tests</div>
+        <div class="you">You approve, publish</div>
+      </div>
+      <div class="rung" data-at="2.0" style="min-height:520px">
+        <div class="n">3</div><div class="t">Agent review</div>
+        <div class="who">+ a reviewer agent approves</div>
+        <div class="you">You publish</div>
+        <div class="cfg" data-cue="identities">Needs a reviewer identity</div>
+      </div>
+      <div class="rung" data-at="2.4" style="min-height:570px">
+        <div class="n">4</div><div class="t">Full autonomy</div>
+        <div class="who">+ a release identity publishes</div>
+        <div class="you">You set the rules and read the audit log</div>
+        <div class="cfg" data-cue="identities">Needs a release identity</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Architecture ---------------------------------------------------- -->
+<section class="scene" id="architecture">
+  <div class="safe" style="top:60px">
+    <div class="kicker" data-at="0.1">Architecture</div>
+    <div class="layer cp" data-cue="control" style="margin-top:22px">
+      <div class="lname"><span class="grad">CALIBER</span> control plane <small>what CALIBER adds</small></div>
+      <div class="boxes">
+        <div class="box" data-cue="registries" data-fx="pop">Registries<small>versioned assets</small></div>
+        <div class="box" data-cue="queue" data-fx="pop">Run queue<small>workflow runtime</small></div>
+        <div class="box" data-cue="calibration" data-fx="pop">Evaluation<small>&amp; calibration</small></div>
+        <div class="box" data-cue="approvals" data-fx="pop">Approvals<small>roles &amp; audit</small></div>
+        <div class="box" data-cue="aria" data-fx="pop">Aria<small>copilot</small></div>
+      </div>
+    </div>
+    <div class="wire" data-cue="http"><span class="line"></span>HTTP only · separate databases<span class="line"></span></div>
+    <div class="layer svc" data-cue="service">
+      <div class="lname">Service layer <small>established open source</small></div>
+      <div class="boxes">
+        <div class="box" data-cue="mlflow" data-fx="pop">MLflow<small>prompts · traces · eval</small></div>
+        <div class="box" data-cue="postgresql" data-fx="pop">PostgreSQL<small>state</small></div>
+        <div class="box" data-cue="s3-compatible" data-fx="pop">MinIO / S3<small>files</small></div>
+        <div class="box" data-cue="nats" data-fx="pop">NATS<small>run events</small></div>
+        <div class="box" data-cue="providers" data-fx="pop">Model providers<small>OpenAI · Anthropic</small></div>
+      </div>
+    </div>
+    <div class="benefits">
+      <div class="benefit" data-cue="owner" data-fx="pop">One owner per layer</div>
+      <div class="benefit" data-cue="swap" data-fx="pop">Upgrade or swap parts</div>
+      <div class="benefit" data-cue="stays" data-fx="pop">Your data stays home</div>
+    </div>
+  </div>
+</section>
+
+<!-- 11. Aria ------------------------------------------------------------- -->
+<section class="scene" id="aria">
+  <div class="safe">
+    <div class="kicker" data-at="0.1">Aria · the built-in copilot</div>
+    <div class="h2" style="margin-top:12px" data-at="0.3">Works beside you across the app</div>
+    <div class="modes">
+      <div class="mode" data-cue="chat"><h3>Chat</h3><p>Questions about your live registry and runs</p></div>
+      <div class="mode" data-cue="plan"><h3>Plan</h3><p>Outlines a change before anything is written</p></div>
+      <div class="mode" data-at="1.0"><h3>Design</h3><p>Drafts tools, skills, prompts, workflows</p></div>
+    </div>
+    <div class="tiers">
+      <div class="tier t-read" data-cue="trace" data-fx="pop">Read<small>registry, runs, traces</small></div>
+      <div class="tier t-safe" data-cue="evaluations" data-fx="pop">Safe<small>sandbox, tests, quick evals</small></div>
+      <div class="tier t-mut" data-cue="evaluations" data-cue-offset="0.4" data-fx="pop">Mutate<small>only in the top modes</small></div>
+      <div class="tier t-never" data-cue="bounded" data-fx="pop">Approve &amp; publish<small>never model-callable</small></div>
+    </div>
+    <div class="facts">
+      <span class="pill" data-cue="eight" data-fx="pop">≤ 8 tool steps per turn</span>
+      <span class="pill" data-cue="recorded" data-fx="pop">Every call recorded</span>
+    </div>
+  </div>
+</section>
+
+<!-- 12. Compare ---------------------------------------------------------- -->
+<section class="scene" id="compare">
+  <div class="safe" style="top:60px">
+    <div class="kicker" data-at="0.1">Where CALIBER stands out · sources checked 2026-12-10</div>
+    <div class="rows">
+      <div class="rowc">
+        <div class="cmp" data-cue="langfuse">
+          <h3>Langfuse</h3>
+          <p>Approval workflows for prompt promotion are <b>not built in</b>: teams wire CI and label permissions.</p>
+          <div class="src">langfuse.com/resources/engineering/prompt-cicd</div>
+        </div>
+        <div class="to" data-cue="gate" data-fx="fade">→</div>
+        <div class="cmp us" data-cue="gate" data-fx="zoom">
+          <h3 class="grad">CALIBER</h3>
+          <p>The gate is built in: regression check, then a <span class="green">person clicks Apply</span>. No glue code.</p>
+        </div>
+      </div>
+      <div class="rowc">
+        <div class="cmp" data-cue="langsmith">
+          <h3>LangSmith</h3>
+          <p>Promotes a prompt from a <b>confirm dialog</b>; evaluating first is up to you. Self-hosting is an <b>Enterprise add-on</b>.</p>
+          <div class="src">docs.langchain.com/langsmith/manage-prompts · /self-hosted</div>
+        </div>
+        <div class="to" data-cue="checks" data-fx="fade">→</div>
+        <div class="cmp us" data-cue="checks" data-fx="zoom">
+          <h3 class="grad">CALIBER</h3>
+          <p>Checks <span class="green">before</span> anything is promoted. Apache 2.0: <span class="green">self-host it free</span> next to your MLflow.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13. What's in the alpha ------------------------------------------------ -->
+<section class="scene" id="alpha">
+  <div class="safe" style="top:56px">
+    <div class="kicker" data-at="0.1">What's in the alpha today</div>
+    <div class="cols">
+      <div class="colc on" data-cue="default">
+        <h3>On by default</h3>
+        <ul>
+          <li data-cue="prompt" data-fx="left">Prompt loop<small>eval → calibrate → Apply → roll back</small></li>
+          <li data-cue="registries" data-fx="left">Tools, skills, workflows, knowledge bases</li>
+          <li data-cue="approvals" data-fx="left">Approvals, roles, audit log</li>
+          <li data-cue="aria" data-fx="left">Aria<small>Ask first · Approve for me</small></li>
+        </ul>
+      </div>
+      <div class="colc cfg" data-cue="configuration">
+        <h3>With configuration</h3>
+        <ul>
+          <li data-cue="agent" data-fx="left">Agent review, Full autonomy<small>name the identities</small></li>
+          <li data-cue="two-person" data-fx="left">Two-person Apply</li>
+          <li data-cue="reference" data-fx="left">Reference profile<small>governed runs, evidence export, replay</small></li>
+        </ul>
+      </div>
+      <div class="colc pre" data-cue="preview">
+        <h3>Preview or planned</h3>
+        <ul>
+          <li data-cue="mcp" data-fx="left">MCP &amp; OpenAPI integrations<small>behind a flag</small></li>
+          <li data-cue="container" data-fx="left">Container sandbox for tools</li>
+          <li data-cue="single" data-fx="left">Single sign-on</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot" data-cue="notes">Release notes: <span class="grad" style="font-weight:900">“CALIBER alpha: what you get today”</span></div>
+  </div>
+</section>
+
+<!-- 14. CTA -------------------------------------------------------------- -->
+<section class="scene" id="cta">
+  <div class="safe center">
+    <div class="h1" data-at="0.2"><span class="grad">Try the CALIBER alpha</span></div>
+    <div class="lead" style="margin-top:18px" data-cue="laptop">One script, the whole stack, on your laptop</div>
+    <div class="cmds card" data-cue="clone">
+      <div><span class="p">$</span> git clone https://github.com/rrahimi-uci/caliber-suite.git</div>
+      <div data-cue="key"><span class="p">$</span> cp .env.example .env   <span class="muted"># add OPENAI_API_KEY</span></div>
+      <div data-cue="run"><span class="p">$</span> ./start.sh</div>
+    </div>
+    <div class="links">
+      <span class="pill" data-cue="walkthrough" data-fx="pop">github.com/rrahimi-uci/caliber-suite</span>
+      <span class="pill" data-cue="walkthrough" data-cue-offset="0.3" data-fx="pop">rrahimi-uci.github.io/caliber-suite · walkthrough + 21 labs</span>
+    </div>
+  </div>
+</section>
+
+<!-- Footage scenes: real recordings made by ../capture_demo.py. Each <img data-clip> plays footage/<clip>.mp4;
+     data-offset / data-until name marks the capture recorded, and data-until fits that segment to the scene.
+     Camera keyframes are [cue word or seconds, focus x, focus y, zoom], with x and y as fractions of the frame. -->
+
+<!-- 3. The request ----------------------------------------------------- -->
+<section class="scene" id="footage-request">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.5,0.5,1],["aria",0.75,0.72,1.5]]'>
+      <img class="clip" data-clip="ask-first" data-offset="0" data-until="sent">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.3" data-fx="left"><span class="lvl">→</span><span>The request<span class="sublabel">one real turn, real model</span></span></div>
+  </div>
+</section>
+
+<!-- 4. Level 1: Ask first ---------------------------------------------- -->
+<section class="scene" id="footage-ask-first">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.75,0.5,1.45],["draft",0.75,0.6,1.6]]'>
+      <img class="clip" data-clip="ask-first" data-offset="sent" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">1</span><span>Ask first<span class="sublabel">Aria drafts · you run every gate</span></span></div>
+    <div class="ff">⏩ model thinking · sped up</div>
+  </div>
+</section>
+
+<!-- 5. Level 2: Approve for me ----------------------------------------- -->
+<section class="scene" id="footage-approve-for-me">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+      <img class="clip" data-clip="approve-for-me" data-offset="0" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">2</span><span>Approve for me<span class="sublabel">Aria validates and tests · you approve</span></span></div>
+    <div class="ff">⏩ model thinking · sped up</div>
+  </div>
+</section>
+
+<!-- 6. Level 3: Agent review ------------------------------------------- -->
+<section class="scene" id="footage-agent-review">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+      <img class="clip" data-clip="agent-review" data-offset="0" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">3</span><span>Agent review<span class="sublabel">a reviewer agent approves · you publish</span></span></div>
+    <div class="ff">⏩ model thinking · sped up</div>
+  </div>
+</section>
+
+<!-- 7. Level 4: Full autonomy ------------------------------------------ -->
+<section class="scene" id="footage-full-autonomy">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.75,0.6,1.5]]'>
+      <img class="clip" data-clip="full-autonomy" data-offset="0" data-until="end" data-at="0" data-dur="0.01" data-out-cue="audit">
+    </div>
+    <div class="camera" data-zoom='[[0,0.5,0.5,1.25]]'>
+      <img class="clip" data-clip="audit" data-cue="audit" data-fx="fade" data-dur="0.4" data-offset="0" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">4</span><span>Full autonomy<span class="sublabel">distinct identities · full audit trail</span></span></div>
+    <div class="ff">⏩ model thinking · sped up</div>
+  </div>
+</section>
+
+<!-- 9. The result and the prompt loop ---------------------------------- -->
+<section class="scene" id="footage-result">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.5,0.5,1.2]]'>
+      <img class="clip" data-clip="result-tool" data-offset="0" data-until="end" data-at="0" data-dur="0.01" data-out-cue="prompts">
+    </div>
+    <div class="camera" data-zoom='[[0,0.5,0.5,1.2]]'>
+      <img class="clip" data-clip="prompt-loop" data-cue="prompts" data-fx="fade" data-dur="0.4" data-offset="0" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-out-cue="prompts" data-fx="left"><span class="lvl">✓</span><span>The result<span class="sublabel">a tested tool in the registry</span></span></div>
+    <div class="label" data-cue="prompts" data-fx="left"><span class="lvl">↻</span><span>Prompts<span class="sublabel">evaluate → optimize → check → Apply → roll back</span></span></div>
+  </div>
+</section>
+
+
+<div class="progress"><div class="progress-fill"></div></div>
+<div id="fader"></div>
+<script src="engine.js"></script>
+</body>
+</html>
