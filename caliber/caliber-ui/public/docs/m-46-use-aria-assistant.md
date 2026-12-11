@@ -63,8 +63,8 @@ the author and listed in `CALIBER_APPROVER_USERS` or `CALIBER_ADMIN_USERS`) and,
 with `CALIBER_ASSISTANT_RELEASE_USER` (distinct from both and listed in `CALIBER_OPERATOR_USERS`). The reviewer gets the
 exact draft and its validation and test reports but no author conversation and no mutation tools; an approval needs
 confidence of at least `CALIBER_ASSISTANT_REVIEWER_MIN_CONFIDENCE` (0.8), is bound to the draft's content hash, and
-expires after `CALIBER_ASSISTANT_REVIEW_TTL_SECONDS` (3600). The reviewer runs on the same engine and model as Aria. The
-Docker stack does not pass these two variables through yet: set them in a Compose override for the `caliber` service.
+expires after `CALIBER_ASSISTANT_REVIEW_TTL_SECONDS` (3600). The reviewer runs on the same engine and model as Aria. On the
+Docker stack, set them in `.env` (see the commented example in `.env.example`) and run `./start.sh` again.
 Per-use-case autonomy levels with promotion and demotion (ADR 0004) are planned, not implemented. See
 [Alpha: what you get today](m-70-alpha-release-notes-main.md#arias-autonomy-levels) for a side-by-side
 table of what stays with a person at each level.

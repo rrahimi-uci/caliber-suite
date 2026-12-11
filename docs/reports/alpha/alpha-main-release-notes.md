@@ -87,10 +87,8 @@ names them anyway fails closed (`review_failed`, with the reason). Limits to kno
 
 - The reviewer uses the **same engine and model** as Aria. It is a separate identity with separate scopes and no
   shared history, not an independent model.
-- The Docker stack does not pass `CALIBER_ASSISTANT_REVIEWER_USER` or `CALIBER_ASSISTANT_RELEASE_USER` through to the
-  container yet. To try the agent modes there, add them to the `caliber` service's `environment` in a Compose override
-  file, add the identities to the approver and operator lists, and start the stack with `docker compose -f
-  deploy/compose.yaml -f <your-override>.yaml …`.
+- To try the agent modes on the Docker stack, set the identities and roles in `.env` (the commented example in
+  `.env.example` shows all four lines) and run `./start.sh` again.
 - The agent modes are covered by service-level tests (`caliber/tests/test_assistant_approval.py`) with stub engines;
   there is no browser or real-model end-to-end test yet.
 - Per-use-case autonomy levels (the L0–L5 ladder in ADR 0004, with promotion and automatic demotion) are **planned**,

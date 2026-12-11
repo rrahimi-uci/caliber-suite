@@ -86,6 +86,19 @@ def test_caliber_container_retains_its_documented_runtime_hardening() -> None:
     assert environment["CALIBER_ASSISTANT_REASONING"].endswith(":-high}")
 
 
+def test_caliber_container_passes_arias_agent_identities_through() -> None:
+    """Aria's Agent review and Full autonomy modes read two identities from the environment.
+
+    Without the passthrough, setting them in ``.env`` does nothing in the Docker quickstart and
+    both modes stay "Not configured". The default must stay empty so neither mode is on unless
+    an operator names the identities.
+    """
+    caliber = _compose(REPO_ROOT / "deploy" / "caliber" / "compose.yaml")["services"]["caliber"]
+    environment = caliber["environment"]
+    for name in ("CALIBER_ASSISTANT_REVIEWER_USER", "CALIBER_ASSISTANT_RELEASE_USER"):
+        assert environment.get(name) == f"${{{name}:-}}", name
+
+
 def test_caliber_container_points_the_hugging_face_cache_at_the_persistent_volume() -> None:
     """HF_HOME must not fall back to the default ``$HOME/.cache/huggingface``.
 

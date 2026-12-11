@@ -191,6 +191,11 @@ services:
       # LLM judge turns on exactly when the LLM is real. All three are overridable from .env.
       CALIBER_ASSISTANT_ENGINE: ${CALIBER_ASSISTANT_ENGINE:-auto}
       CALIBER_ASSISTANT_ENABLED: ${CALIBER_ASSISTANT_ENABLED:-true}
+      # Aria's two agent approval modes stay "Not configured" until these name a reviewer
+      # identity (listed in CALIBER_APPROVER_USERS) and, for Full autonomy, a distinct release
+      # identity (listed in CALIBER_OPERATOR_USERS). Empty leaves both modes off.
+      CALIBER_ASSISTANT_REVIEWER_USER: ${CALIBER_ASSISTANT_REVIEWER_USER:-}
+      CALIBER_ASSISTANT_RELEASE_USER: ${CALIBER_ASSISTANT_RELEASE_USER:-}
       CALIBER_WORKFLOW_LLM_JUDGE_ENABLED: ${CALIBER_WORKFLOW_LLM_JUDGE_ENABLED:-auto}
       CALIBER_PROMOTER_PROVIDER: mlflow
       CALIBER_ARTIFACT_STORE_PROVIDER: mlflow
