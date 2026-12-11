@@ -186,8 +186,16 @@ def test_member_id_metadata_and_view_tampering_changes_digest(db_session: Sessio
     with pytest.raises(ContractValidationError, match="metadata_sha256|package_sha256"):
         validate_record("evidence_package", tampered)
 
+    # Flip whichever redaction mode the package was assembled under. The mode
+    # follows the process-wide audit redactor, which ``create_app`` installs and
+    # never resets, so a hard-coded value is a no-op whenever an earlier test on
+    # the same worker built the app.
+    assembled_redaction = package.record["view"]["redaction"]
     wrong_view = dict(package.record)
-    wrong_view["view"] = {"authorization": "authorized", "redaction": "redacted"}
+    wrong_view["view"] = {
+        "authorization": "authorized",
+        "redaction": "none" if assembled_redaction == "redacted" else "redacted",
+    }
     with pytest.raises(ContractValidationError, match="package_sha256"):
         validate_record("evidence_package", wrong_view)
 
