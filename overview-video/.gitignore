@@ -1,4 +1,11 @@
 .venv/
+__pycache__/
+# Raw footage from capture_demo.py; re-record it against a running stack.
+footage/
+# Everything the render writes, except what the docs site publishes and the captions for uploads.
 output/*
 !output/caliber.mp4
-__pycache__/
+!output/caliber.vtt
+!output/caliber.srt
+!output/caliber-chapters.vtt
+!output/caliber-poster.jpg
