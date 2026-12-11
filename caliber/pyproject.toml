@@ -482,6 +482,19 @@ filterwarnings = [
     # Scoped to this one field so a genuinely new incomplete definition — in
     # mcp or in our own settings models — still fails the suite.
     "ignore:Field 'lifespan' has an incomplete definition",
+    # opentelemetry-api 1.46.0 deprecated its ``opentelemetry._logs`` alias in
+    # favour of ``opentelemetry.logs`` and warns on import. FastAPI 0.162.x
+    # still imports the old alias (``fastapi.telemetry._api``), and 0.162.x is
+    # the newest FastAPI that supports Python 3.10 (0.163+ needs >= 3.11). So
+    # on a clean 3.10 install ``import mlflow`` -> fastapi -> this warning, and
+    # ``error`` above fails every test at fixture setup; this broke the main-only
+    # "Compatibility (Python 3.10)" job. Fourth instance of the unpinned
+    # transitive-dependency shape described for pydantic-settings above.
+    #
+    # Matched on the exact message so other OpenTelemetry deprecations still
+    # fail the suite. The warning is attributed to the importer (stacklevel=2),
+    # not to an ``opentelemetry.*`` module, so a module filter would not match.
+    "ignore:The opentelemetry[.]_logs module is deprecated since version:DeprecationWarning",
 ]
 markers = [
     "integration: integration tests requiring an MLflow server (deselect with -m 'not integration')",
