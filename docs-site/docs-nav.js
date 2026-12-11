@@ -21,6 +21,16 @@ window.DOCS_DATA = {
           "newtab": false
         },
         {
+          "href": "m-70-alpha-release-notes-main.html",
+          "label": "Alpha: what you get today",
+          "newtab": false
+        },
+        {
+          "href": "m-71-alpha-0-1-0a1-release-notes.html",
+          "label": "Alpha 0.1.0a1 release notes",
+          "newtab": false
+        },
+        {
           "href": "m-66-beta-scope.html",
           "label": "Beta scope",
           "newtab": false
@@ -1309,7 +1319,7 @@ window.DOCS_DATA = {
         "A reading of the reference profile page, if you intend to run the supported shape"
       ],
       "stability": "beta",
-      "reviewed_on": "2026-11-01",
+      "reviewed_on": "2026-12-10",
       "version_applicability": "current main branch docs contract",
       "tags": [
         "beta",
@@ -1371,6 +1381,57 @@ window.DOCS_DATA = {
       "tags": [
         "release",
         "versioning",
+        "alpha"
+      ],
+      "newtab": false,
+      "nav_hidden": false
+    },
+    {
+      "href": "m-70-alpha-release-notes-main.html",
+      "label": "Alpha: what you get today",
+      "section": "Start here",
+      "section_id": "start",
+      "summary": "Rolling alpha release notes for the main branch after 0.1.0a1 - how to get it, what is available by default, what needs configuration, what is preview, experimental or planned, and how each claim was checked.",
+      "audience": [
+        "developer",
+        "operator",
+        "decision-maker"
+      ],
+      "doc_type": "strategy",
+      "prerequisites": [
+        "Read the 0.1.0a1 release notes for the baseline this page builds on"
+      ],
+      "stability": "beta",
+      "reviewed_on": "2026-12-10",
+      "version_applicability": "main branch after the 0.1.0a1 tag (packages still report 0.1.0a1)",
+      "tags": [
+        "release-notes",
+        "alpha",
+        "autonomy"
+      ],
+      "newtab": false,
+      "nav_hidden": false
+    },
+    {
+      "href": "m-71-alpha-0-1-0a1-release-notes.html",
+      "label": "Alpha 0.1.0a1 release notes",
+      "section": "Start here",
+      "section_id": "start",
+      "summary": "Release notes for CALIBER Suite Alpha (caliber-suite-alpha, 0.1.0a1) - what it does, how it was verified, what it does not do, and where it goes next.",
+      "audience": [
+        "developer",
+        "operator",
+        "decision-maker"
+      ],
+      "doc_type": "strategy",
+      "prerequisites": [
+        "Read the Alpha scope and limitations page, which is the authority on what the alpha claims"
+      ],
+      "stability": "beta",
+      "reviewed_on": "2026-12-10",
+      "version_applicability": "0.1.0a1 alpha (tag caliber-v0.1.0a1)",
+      "tags": [
+        "release-notes",
         "alpha"
       ],
       "newtab": false,
@@ -2083,7 +2144,7 @@ window.DOCS_DATA = {
         "A CALIBER deployment with Aria enabled (CALIBER_FEATURE_ARIA is on by default) and an engine key (OPENAI_API_KEY or ANTHROPIC_API_KEY)"
       ],
       "stability": "beta",
-      "reviewed_on": "2026-10-23",
+      "reviewed_on": "2026-12-10",
       "version_applicability": "current main branch docs contract",
       "tags": [
         "aria",
@@ -2342,7 +2403,7 @@ window.DOCS_DATA = {
         "Decision-maker overview"
       ],
       "stability": "ga",
-      "reviewed_on": "2026-10-23",
+      "reviewed_on": "2026-12-10",
       "version_applicability": "current main branch docs contract",
       "tags": [
         "strategy",

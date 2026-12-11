@@ -84,7 +84,7 @@
           <span class="topbar-search-label">Search docs</span>
           <span class="keycap" data-doc-search-key>⌘K</span>
         </button>
-        <a class="topbar-cta" href="index.html#playbook-build">Quickstart</a>
+        <a class="topbar-cta" href="m-37-five-minute-quickstart.html">Quickstart</a>
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle light / dark theme">
           <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
           <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5" /><line x1="12" y1="1" x2="12" y2="3" /><line x1="12" y1="21" x2="12" y2="23" /><line x1="4.22" y1="4.22" x2="5.64" y2="5.64" /><line x1="18.36" y1="18.36" x2="19.78" y2="19.78" /><line x1="1" y1="12" x2="3" y2="12" /><line x1="21" y1="12" x2="23" y2="12" /><line x1="4.22" y1="19.78" x2="5.64" y2="18.36" /><line x1="18.36" y1="5.64" x2="19.78" y2="4.22" /></svg>
@@ -148,8 +148,9 @@
         <li><strong>git</strong> — to clone the repo.</li>
       </ul>
       <div class="callout">
-        <strong>Provider posture:</strong> <code>CALIBER_LLM_PROVIDER</code> defaults to the deterministic
-        <code>fake</code> provider. Aria's separate engine defaults to <code>auto</code>, preferring OpenAI when
+        <strong>Provider posture:</strong> run natively, <code>CALIBER_LLM_PROVIDER</code> and
+        <code>CALIBER_EVAL_PROVIDER</code> default to the deterministic <code>fake</code> providers; step 3 sets both to
+        <code>auto</code>, which makes them real when <code>OPENAI_API_KEY</code> is set (the Docker stack does this for you). Aria's separate engine defaults to <code>auto</code>, preferring OpenAI when
         <code>OPENAI_API_KEY</code> is set and otherwise Anthropic when <code>ANTHROPIC_API_KEY</code> is set. Export a
         key and configure the relevant provider fields before treating evaluation or calibration output as real-model evidence.
       </div>
@@ -157,20 +158,20 @@
 
     <section id="clone">
       <h2><span class="step-num">1</span>Clone &amp; install</h2>
-      <p>Clone the suite and install the standalone service in editable mode with the dev, S3, and Postgres extras, then install the SPA's npm dependencies:</p>
+      <p>Clone the suite and install the standalone service in editable mode with the dev, S3, Postgres and model-provider extras, then install the SPA's npm dependencies:</p>
       <pre><code>git clone https://github.com/rrahimi-uci/caliber-suite.git
 cd caliber-suite/caliber
 
 python -m venv .venv
 source .venv/bin/activate
-pip install -e ".[dev,s3,postgres]"
+pip install -e ".[dev,s3,postgres,llm,anthropic]"
 
 cd caliber-ui
 npm install</code></pre>
       <p>What that gives you:</p>
       <ul>
-        <li>A <code>.venv/</code> with CALIBER, MLflow (<code>&ge; 3.14</code>), Alembic, the Starlette runtime, and the dev toolchain (pytest, ruff, mypy).</li>
-        <li>The <code>s3</code> and <code>postgres</code> extras, which pull in the object-storage client and database driver used by the local standalone stack.</li>
+        <li>A <code>.venv/</code> with CALIBER, MLflow (<code>&ge; 3.15</code>), Alembic, the Starlette runtime, and the dev toolchain (pytest, ruff, mypy).</li>
+        <li>The <code>s3</code> and <code>postgres</code> extras, which pull in the object-storage client and database driver used by the local standalone stack, and the <code>llm</code> and <code>anthropic</code> extras, which install the OpenAI and Anthropic clients that real models and Aria need.</li>
         <li>The SPA's build dependencies (Vite, React, TanStack Query) under <code>caliber-ui/</code>.</li>
       </ul>
       <div class="callout">
@@ -219,9 +220,15 @@ export CALIBER_DATABASE_URL=postgresql+psycopg://caliber:caliber@127.0.0.1:5432/
 export MLFLOW_TRACKING_URI=http://127.0.0.1:5000
 export CALIBER_AUTH_SESSION_COOKIE_SECURE=false
 export CALIBER_AUTH_BOOTSTRAP_ALLOW_INSECURE_DEFAULT=true
+# who may do what once signed in (without these, admin is a viewer)
+export CALIBER_ADMIN_USERS=admin CALIBER_OPERATOR_USERS=admin CALIBER_APPROVER_USERS=admin
+# real models when OPENAI_API_KEY is set; simulated and labelled otherwise
+export CALIBER_LLM_PROVIDER=auto CALIBER_EVAL_PROVIDER=auto
+caliber-migrate                      # the server never creates its own tables
 uvicorn caliber.server:create_app --factory --reload --host 127.0.0.1 --port 5001</code></pre>
       <p>The standalone launcher:</p>
       <ol>
+        <li>Applies the CALIBER database migrations (<code>caliber-migrate</code>; the server itself never creates tables).</li>
         <li>Connects to the separately owned CALIBER metadata database and MLflow tracking service.</li>
         <li>Runs the CALIBER ASGI application with automatic backend reload.</li>
         <li>Starts the configured background loops in that one CALIBER process.</li>
@@ -243,7 +250,7 @@ uvicorn caliber.server:create_app --factory --reload --host 127.0.0.1 --port 500
       <div class="terminal">
 <span class="ok">{
   "status": "ok",
-  "version": "0.1.0.dev0"
+  "version": "0.1.0a1"
 }</span>
       </div>
       <p>
@@ -285,7 +292,7 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
         first-boot password in <strong>Administration</strong>. The loopback-only configuration in step 3 explicitly
         enables this known credential; the product default leaves it disabled. The database starts empty — there is no demo seed in this build, so the lists are blank until you create
         artifacts, either by hand on each page or by asking Aria to build them for you. The rest of this runbook walks
-        the SPA in sidebar order and then has Aria build a governed artifact end to end.
+        the SPA by purpose (the sidebar groups the same pages as Get started, Prompt lifecycle, Agent resources, Operate, Integrations and Admin) and then has Aria build a governed artifact end to end.
       </p>
       <div class="callout">
         <strong>Light or dark?</strong> The theme toggle is in the top bar of every page; layout and copy are identical
@@ -342,7 +349,7 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
         <div class="card"><h4>Prompts</h4><p><code>/prompts</code> — immutable prompt drafts backed by MLflow's Prompt Registry, with a per-prompt test workspace. Saving never changes a live alias; promotion is a separate durable release operation with recovery for ambiguous provider outcomes.</p></div>
         <div class="card"><h4>Tools</h4><p><code>/tools</code>, <code>/tools/:id</code> — tool definitions runnable in a subprocess sandbox; test a draft against inputs before publishing.</p></div>
         <div class="card"><h4>Skills</h4><p><code>/skills</code>, <code>/skills/:id</code> — named capabilities with selection logic; preview which skills resolve for a given input.</p></div>
-        <div class="card"><h4>MCP Servers</h4><p><code>/mcp-servers</code> — registered Model Context Protocol servers, including the first-party database server, exposed as tools.</p></div>
+        <div class="card"><h4>MCP Servers</h4><p><code>/mcp-servers</code> — registered Model Context Protocol servers, including the first-party database server, exposed as tools. A preview behind <code>CALIBER_FEATURE_INTEGRATIONS=true</code>, off by default.</p></div>
       </div>
       <h4>Try this</h4>
       <ul>
@@ -360,7 +367,7 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
       </p>
       <div class="grid">
         <div class="card"><h4>Knowledge Base</h4><p><code>/knowledge-bases</code> — versioned KBs with hybrid search (BM25 + dense RRF, tri-hybrid with graph) and calibration metrics (Recall@k, nDCG@k, faithfulness, answer-correctness).</p></div>
-        <div class="card"><h4>File Directory</h4><p><code>/object-store</code> — the file UI over configured local or S3-compatible directories.</p></div>
+        <div class="card"><h4>Object Store</h4><p><code>/object-store</code> — the file UI over configured local or S3-compatible directories.</p></div>
       </div>
       <h4>Try this</h4>
       <ul>
@@ -429,13 +436,13 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
         Aria is the embedded copilot, available from the top bar on every page. On OpenAI and Claude it runs a real
         tool-calling loop: within one turn it reads live CALIBER state, executes and observes real capabilities, and
         iterates before it answers. It supports interaction modes (<code>chat</code>, <code>build</code>,
-        <code>plan</code>), approval modes (<code>manual</code>, <code>auto_safe</code>, <code>auto_all</code>), context
+        <code>plan</code>), approval modes (<code>manual</code> “Ask first”, the default; <code>auto_safe</code> “Approve for me”; <code>auto_all</code> “Legacy auto”; <code>agent_review</code> “Agent review”; <code>full_autonomy</code> “Full autonomy”), context
         attachments, a message queue, and steering — the same affordances a code assistant gives you.
       </p>
       <div class="grid">
         <div class="card"><h4>Modes</h4><p><code>chat</code> talks, <code>plan</code> outlines, <code>build</code> materializes drafts. Aria only authors artifacts in <code>build</code>.</p></div>
-        <div class="card"><h4>Approvals</h4><p>The approval mode controls admitted synchronous work through validation and testing. Draft approval and publication remain explicit human actions in the lifecycle UI/API.</p></div>
-        <div class="card"><h4>Permissioned tools</h4><p>Read tools in every mode; reversible/sandboxed tools in <code>build</code> + <code>auto_safe</code>; admitted mutations and real runs in <code>build</code> + <code>auto_all</code>. Approval and publication are withheld from the synchronous toolset.</p></div>
+        <div class="card"><h4>Approvals</h4><p>The approval mode decides how far a new draft advances on its own. In the first three modes approval and publication are explicit human actions. With <code>agent_review</code> a configured reviewer identity approves a passing draft and a person publishes; with <code>full_autonomy</code> a separate release identity also publishes. The model itself never calls approve or publish.</p></div>
+        <div class="card"><h4>Permissioned tools</h4><p>Read tools in every mode; safe (sandboxed, validation and test) tools in <code>build</code> with any mode except <code>manual</code>; mutating tools and real runs in <code>build</code> with <code>auto_all</code> or <code>full_autonomy</code>. Approve and publish are never model-callable.</p></div>
         <div class="card"><h4>Transparency</h4><p>Each turn records the tool calls it executed and a compact process-steps trail, so you can see exactly what Aria did.</p></div>
       </div>
     </section>
@@ -456,19 +463,20 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
   <span class="ok">✓</span> validate_draft        <span class="dim">— schema + signature OK</span>
   <span class="ok">✓</span> run_tool_sandbox      <span class="dim">— "2026-06-20" → "Saturday"</span>
   I drafted <span class="ok">iso_weekday</span>, validated it, and ran it in the sandbox: it
-  returns "Saturday" for 2026-06-20. It's at the <em>tested</em> gate — say the word
   returns "Saturday" for 2026-06-20. It's at the <em>tested</em> gate — review it
   in the draft lifecycle UI/API to approve and publish.
       </div>
       <p>
         Switch the approval mode to <code>auto_all</code> when a turn needs admitted mutations or real runs. Aria still
-        cannot approve or publish a draft inside that synchronous turn; a human advances those lifecycle gates. Every
+        cannot approve or publish a draft inside that synchronous turn; a human advances those lifecycle gates unless
+        you choose <code>agent_review</code> or <code>full_autonomy</code> and the deployment has the reviewer and release
+        identities configured (<code>CALIBER_ASSISTANT_REVIEWER_USER</code>, <code>CALIBER_ASSISTANT_RELEASE_USER</code>). Every
         admitted action is recorded in the message's tool-call trail, so the autonomy remains bounded and auditable.
       </p>
       <div class="callout">
         <strong>Why no mid-turn prompt?</strong> A single Aria <em>turn</em> is synchronous, so it can't pause to ask
         for a click mid-loop. Instead the toolset only <em>exposes</em> the tools the current mode and approval level
-        allow — that's the permission model. Draft approval and publication always use the human lifecycle UI/API.
+        allow — that's the permission model. The model never calls approve or publish itself.
         When a registry capability needs an explicit mid-run prompt, hand Aria a <strong>goal</strong> instead: the
         goal-plan orchestrator (<code>/aria/plans</code>) walks a durable plan and <em>does</em> pause for an
         approve/deny interaction — with separation of duties on gated steps — then resumes where it stopped.
@@ -479,9 +487,9 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
       <h2>What you just ran — the receipt</h2>
       <p>To pin it down in one place, by the end of this runbook you have:</p>
       <ol>
-        <li>Brought up MLflow with the CALIBER plugin co-resident at <code>/caliber/</code>, against the configured storage backend.</li>
+        <li>Brought up vanilla MLflow on <code>:5000</code> and standalone CALIBER on <code>:5001</code> (serving its app at <code>/caliber/</code>), against the configured storage backend.</li>
         <li>Confirmed via <code>/health</code> and <code>/readiness</code> which services are healthy and which providers are real or simulated.</li>
-        <li>Toured every SPA surface in sidebar order: Dashboard, Workflows, the Library, the data plane, the observe surfaces, and Platform.</li>
+        <li>Toured the app by purpose: Dashboard, Workflows, the resource libraries, the data plane, the observe surfaces, and Platform.</li>
         <li>Used Aria's agentic loop to draft, validate, sandbox-test, and (optionally) publish a governed artifact — with every action recorded.</li>
       </ol>
       <p>
@@ -495,14 +503,15 @@ xdg-open http://127.0.0.1:5001/caliber/  # Linux</code></pre>
       <h2>Reset the database</h2>
       <p>
         There is no demo seed to re-run — state is whatever you (or Aria) created. To start from a clean schema, stop
-        the server and drop the metadata database, then let Alembic rebuild it:
+        the server, drop the metadata database, and migrate the fresh one before you start the server again:
       </p>
-      <pre><code># Stop terminal 1 (Ctrl-C), then, for the default SQLite metadata DB:
+      <pre><code># Stop terminal 1 (Ctrl-C). If you used a SQLite database (CALIBER_DATABASE_URL=sqlite:///caliber.db):
 rm -f caliber.db caliber.db-wal caliber.db-shm
+caliber-migrate
 uvicorn caliber.server:create_app --factory --reload --host 127.0.0.1 --port 5001</code></pre>
       <p>
         If you're on Postgres, drop and recreate the CALIBER database (or its schema) instead, then run
-        the standalone CALIBER command again so Alembic migrates the fresh database to head. Object-storage artifacts live in the
+        <code>caliber-migrate</code> before starting CALIBER again (the server never migrates on its own). Object-storage artifacts live in the
         bucket independently — clear the bucket separately if you want a truly clean slate.
       </p>
     </section>

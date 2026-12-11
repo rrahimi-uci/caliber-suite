@@ -21,6 +21,15 @@ independent review, a real-provider quality result, or a release decision.
 
 ## Scenario and artifact coverage
 
+> **Update, 2026-12-10.** After this table was written, #1125 and #1126 (merged 2026-11-03/04) added the V01–V14
+> fault-matrix cases, #1127 added an automated restore reconciliation smoke
+> (`caliber/tests/egi_scenarios/test_restore_smoke.py`), and Cookbook 22's browser journey became a required CI gate with
+> evidence and replay controls on the run page. [The Beta fault matrix](https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/reports/egi/beta-fault-matrix.md) marks every
+> V01–V14 row `automated` and names the boundaries that remain (the full V02 role and workspace surface, V03
+> pre-proposal destination rejection, V08 universal orphan handling, V13 stale-evidence deploy gating, V14 independent
+> install and restore). The "Partial" interpretations below predate those changes; the #613 acceptance report is where
+> they are reconciled.
+
 | Scenario/artifact | What it proves | Current evidence | Release interpretation |
 | --- | --- | --- | --- |
 | V01 governed effect | One admitted synthetic request, distinct approval, one receipt/mutation, acceptance, causal IDs, project isolation and replay | `caliber/tests/egi_scenarios/test_v01_governed_effect.py` | Required Beta control-spine proof; not a customer or model-quality result. |
