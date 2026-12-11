@@ -410,7 +410,7 @@ narration.
 
 | Claim | Evidence |
 | --- | --- |
-| Open source, Apache 2.0, beside MLflow; prompts, tools, skills, workflows, knowledge bases; author → … → roll back | `LICENSE`; `README.md` "What CALIBER is"; `docs/start/alpha-scope.md` |
+| Open source, Apache 2.0, a standalone service beside MLflow (over HTTP, with its own database); prompts, tools, skills, workflows, knowledge bases; author → … → roll back | `LICENSE`; `README.md` "What CALIBER is"; `docs/start/alpha-scope.md`; `deploy/caliber/compose.yaml` |
 | The refund workflow (validate, check_reference, lookup over HTTP, decide, output), the tickets and the stand-in account service | Cookbook lab 09 assets (`docs-site/cookbooks/09-workflow-debugger-self-healing-lab/`), seeded by `seed_demo.py`. The account service is a stand-in, not a real system |
 | Workflow Studio inspector, Validate, published versions are read-only, 31 node types | `caliber-ui/src/pages/WorkflowEditor.tsx`; `api/workflowTypes.ts:30-61`; recorded footage |
 | Run Monitor, queued runs picked up by a worker, Execution Debugger per-step inputs/outputs/duration, MLflow trace in Observability | `WorkflowRunDebugger.tsx`; `WorkflowRunTracePanel.tsx`; `pages/Observability.tsx`; recorded footage |
