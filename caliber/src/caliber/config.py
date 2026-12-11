@@ -1329,7 +1329,9 @@ class CaliberConfig(BaseModel):
     assistant_reviewer_min_confidence: float = Field(default=0.8, ge=0.0, le=1.0)
     assistant_review_ttl_seconds: int = Field(default=3600, ge=1)
     assistant_tool_source_max_bytes: int = Field(default=200_000, ge=1)
-    assistant_run_timeout_seconds: float = Field(default=60.0, gt=0)
+    # One Aria turn can be several model calls (tool use, then the draft). A tool draft with its
+    # sandbox tests took Claude Sonnet 5.5 just over 60 s, so the old default failed real turns.
+    assistant_run_timeout_seconds: float = Field(default=180.0, gt=0)
     provider_request_timeout_seconds: float = Field(
         default=_PROVIDER_REQUEST_TIMEOUT_DEFAULT,
         gt=0,

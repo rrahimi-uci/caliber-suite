@@ -9,6 +9,14 @@ import pytest
 from caliber.config import CaliberConfig, ConfigError
 
 
+def test_an_aria_turn_has_room_for_a_tool_draft_with_its_tests() -> None:
+    """60 s cut off a real Claude Sonnet 5.5 turn drafting a tool plus its sandbox tests."""
+    from caliber.assistant.service import AssistantRuntimeSettings
+
+    assert CaliberConfig.load(environ={}).assistant_run_timeout_seconds == 180.0
+    assert AssistantRuntimeSettings().run_timeout_seconds == 180.0
+
+
 def test_defaults() -> None:
     config = CaliberConfig.load(environ={})
     assert config.log_level == "INFO"
