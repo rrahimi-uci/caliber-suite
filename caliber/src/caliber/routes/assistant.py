@@ -49,6 +49,7 @@ from caliber.auth import (
 )
 from caliber.config import resolve_assistant_engine
 from caliber.llm.models import DEFAULT_OPENAI_MODEL
+from caliber.model_defaults import DEFAULT_ANTHROPIC_MODEL
 from caliber.routes._deps import envelope_response, get_session_factory, parse_json_object
 
 logger = logging.getLogger(__name__)
@@ -536,17 +537,18 @@ _BUILTIN_AVAILABLE_MODELS = [
     {"id": "o3-pro", "name": "o3 Pro", "provider": "openai"},
     {"id": "o4-mini", "name": "o4 Mini", "provider": "openai"},
     # Anthropic
-    {"id": "claude-sonnet-4-20250514", "name": "Claude Sonnet 4", "provider": "anthropic"},
-    {"id": "claude-opus-4-20250514", "name": "Claude Opus 4", "provider": "anthropic"},
-    {"id": "claude-3-5-sonnet-20241022", "name": "Claude 3.5 Sonnet", "provider": "anthropic"},
-    {"id": "claude-3-5-haiku-20241022", "name": "Claude 3.5 Haiku", "provider": "anthropic"},
+    # Anthropic: only models Anthropic still serves (the Sonnet 4, Opus 4 and 3.5 ids listed here
+    # before were retired in 2026 and now answer 404).
+    {"id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5", "provider": "anthropic"},
+    {"id": "claude-opus-5-5", "name": "Claude Opus 5.5", "provider": "anthropic"},
+    {"id": "claude-haiku-5-5", "name": "Claude Haiku 5.5", "provider": "anthropic"},
 ]
 
 
 # Provider defaults used when the configured model is empty (auto posture).
 _DEFAULT_MODEL_BY_PROVIDER = {
     "openai": DEFAULT_OPENAI_MODEL,
-    "anthropic": "claude-sonnet-4-20250514",
+    "anthropic": DEFAULT_ANTHROPIC_MODEL,
     "ollama": "qwen2.5:7b",
 }
 

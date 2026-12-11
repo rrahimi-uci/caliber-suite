@@ -157,6 +157,7 @@ import http.cookiejar
 import json
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -191,9 +192,16 @@ def parsed(raw):
 status, raw = call("GET", f"{api}/health")
 check(status == 200 and parsed(raw).get("db") == "ok", "/health is 200 with db ok")
 
-status, raw = call("GET", f"{api}/readiness")
-readiness = parsed(raw)["data"]
-blockers = readiness.get("blockers", [])
+# MLflow starts several server workers; step 2 proves one answers, but /readiness can land on
+# one still booting and time out its short probe. Give readiness a bounded minute to settle.
+readiness_deadline = time.monotonic() + 60
+while True:
+    status, raw = call("GET", f"{api}/readiness")
+    readiness = parsed(raw)["data"]
+    blockers = readiness.get("blockers", [])
+    if (status == 200 and readiness["ready"] is True) or time.monotonic() >= readiness_deadline:
+        break
+    time.sleep(3)
 check(status == 200 and readiness["ready"] is True, f"/readiness reports ready (blockers: {blockers})")
 check(readiness["providers"]["promoter"] == "mlflow", "the release promoter is the real MLflow one")
 

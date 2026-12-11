@@ -86,10 +86,16 @@ export function assistantCompactModelLabel(option: AssistantModelOption | null |
   if (normalized === "o3" || normalized === "o3-pro" || normalized === "o4-mini") {
     return modelId;
   }
-  if (normalized.startsWith("claude-sonnet-4")) return "Sonnet 4";
-  if (normalized.startsWith("claude-opus-4")) return "Opus 4";
-  if (normalized.startsWith("claude-3-5-sonnet")) return "3.5 Sonnet";
-  if (normalized.startsWith("claude-3-5-haiku")) return "3.5 Haiku";
+  // claude-<family>-<major>[-<minor>][-<date>] → "Sonnet 5.5"; claude-3-5-<family> → "3.5 Sonnet".
+  const claude = /^claude-(sonnet|opus|haiku|fable)-(\d+)(?:-(\d))?(?:-\d{8})?$/.exec(normalized);
+  if (claude) {
+    const family = claude[1]!.charAt(0).toUpperCase() + claude[1]!.slice(1);
+    return `${family} ${claude[2]}${claude[3] ? `.${claude[3]}` : ""}`;
+  }
+  const legacy = /^claude-(\d)-(\d)-(sonnet|opus|haiku)/.exec(normalized);
+  if (legacy) {
+    return `${legacy[1]}.${legacy[2]} ${legacy[3]!.charAt(0).toUpperCase()}${legacy[3]!.slice(1)}`;
+  }
   if (/^claude\s+/i.test(fallbackName)) {
     return fallbackName.replace(/^claude\s+/i, "");
   }

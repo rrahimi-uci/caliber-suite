@@ -99,6 +99,14 @@ describe("assistantConfigUi", () => {
     [{ id: "o3-pro", name: "o3-pro", provider: "openai" as const }, "o3-pro"],
     [{ id: "o4-mini", name: "o4-mini", provider: "openai" as const }, "o4-mini"],
     [
+      { id: "claude-sonnet-5-5", name: "Claude Sonnet 5.5", provider: "anthropic" as const },
+      "Sonnet 5.5",
+    ],
+    [
+      { id: "claude-haiku-5-5", name: "Claude Haiku 5.5", provider: "anthropic" as const },
+      "Haiku 5.5",
+    ],
+    [
       { id: "claude-sonnet-4-20250514", name: "Claude Sonnet 4", provider: "anthropic" as const },
       "Sonnet 4",
     ],

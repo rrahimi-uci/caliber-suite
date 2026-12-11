@@ -193,7 +193,7 @@ class AssistantRuntimeSettings:
     reviewer_min_confidence: float = 0.8
     review_ttl_seconds: int = 3600
     tool_source_max_bytes: int = 200_000
-    run_timeout_seconds: float = 60.0
+    run_timeout_seconds: float = 180.0
 
 
 _INTENT_REQUIRED_SLOTS: dict[str, tuple[str, ...]] = {
