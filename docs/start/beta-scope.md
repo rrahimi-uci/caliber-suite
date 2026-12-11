@@ -8,7 +8,7 @@ product_area: docs
 stability: beta
 prerequisites:
   - A reading of the reference profile page, if you intend to run the supported shape
-reviewed_on: 2026-11-01
+reviewed_on: 2026-12-10
 version_applicability: current main branch docs contract
 tags:
   - beta
@@ -99,8 +99,8 @@ The surfaces are the same contract, viewed by different callers:
 | Surface | Beta path | Evidence boundary |
 | --- | --- | --- |
 | HTTP/API | `POST /workflow-runs`, run-scoped approval reads and `/workflow-runs/{run_id}/approval/{approve,reject}`, `resume`, `evidence`, and `replay` | Run and project scope are derived by the server; a caller cannot supply a broader evidence view. |
-| Python SDK | `WorkflowRunsAPI.approvals()`, `approval()`, `decide()`, `resume()`, `evidence()`, and `replay()` | The proposal is nested in `WorkflowApprovalView`; replay exposes the server's `matches_original` field. |
-| CLI | `caliberctl workflow run replay RUN_ID` | The command is read-only and exits nonzero when `matches_original` is false. |
+| Python SDK | `WorkflowRunsAPI.approvals()`, `approval()`, `decide()`, `withdraw_approval()`, `resume()`, `evidence()`, and `replay()` | The proposal is nested in `WorkflowApprovalView`; replay exposes the server's `matches_original` field. |
+| CLI | `caliberctl workflow run replay RUN_ID`, `caliberctl workflow evidence RUN_ID` | Replay is read-only and exits nonzero when `matches_original` is false; `evidence` downloads the run's archive and verifies it before writing it. |
 | UI | Cookbook installation, run/approval surfaces and the corresponding browser journey | UI coverage must use the installed Cookbook 22 artifact; it must not seed a parallel manifest or downstream. |
 
 There is no standalone `ProposalsAPI` or `ApprovalsAPI` on the current server. `request_changes` may be present in an
@@ -365,12 +365,14 @@ These are true of `main` today and are deliberate; each one that has an owner na
 - **An unknown webhook outcome fails the run.** A webhook or API-request node whose effect ends `unknown` (a timeout
   after the send, a 5xx, a 2xx the lookup cannot see yet) fails its run; unlike a governed agent step it does not park.
   The reconciler settles the proposal by the listed lookup without sending again, but settling does not resume the failed
-  run. Read the proposal before running such a workflow again: a new run is a new effect with a new key. Settling the
-  proposal of an ended run, and withdrawing an approved decision that was never consumed, are #1074. A run that is woken
+  run. Read the proposal before running such a workflow again: a new run is a new effect with a new key. When a run
+  ends, its never-sent proposals are settled to `failed` and its live approval requests are withdrawn automatically (#1074);
+  an approved decision that was never consumed can also be withdrawn through
+  `POST /workflow-runs/{run_id}/approvals/{approval_id}/withdraw` (SDK `withdraw_approval()`). A run that is woken
   after a settlement finds its one effect already `committed` and fails with `HTTP effect was already recorded as committed;
   not run again`, because the response of the original send was never durable.
-- **A revoked approver, a lost lease or an unbound connector fails the run** with the proposal left `proposed` (nothing was
-  sent); settling that proposal is #1074.
+- **A revoked approver, a lost lease or an unbound connector fails the run.** Nothing was sent; the run's end settles the
+  proposal to `failed` with the reason (#1074).
 - **A tool node's own `requires_approval` gate still asks first**, and a governed effect then asks the exact-intent
   question, so such a node is approved twice.
 - **A versioned proposal is sent only through `document_request`.** The platform has no read of its own for another
@@ -398,12 +400,14 @@ These are true of `main` today and are deliberate; each one that has an owner na
 EP-034 (#1063) is not in this unresolved table: the reference profile now refuses Aria's protected published OpenAPI writes and
 non-read operations before transport, while declared read `GET`/`HEAD`/`OPTIONS` remains available.
 
-- **Generated Python can still reach a client.** The runnable export routes answer `409` in the reference profile, but the
-  generated text is sealed into the compiled bundle and can leave through compile, get and publish. That is part of #1088;
-  do not read the two `409`s as a guarantee that no generated Python reaches a client.
-- **Governed effects outside the worker's own graph.** Synchronous version runs and the sub-workflows of a worker run
-  have no execution-owner lease and bind no governed context, so the reference profile refuses their protected nodes (and
-  an agent in them that can reach a mapped tool); the development profile runs them on the legacy guarded path.
+- **Generated Python stays on the server in the reference profile.** The runnable export routes answer `409`, and the
+  workflow-version get, compile and publish responses strip `generated_python`; the text is still stored in the
+  compiled bundle.
+- **Governed effects outside the worker's own graph.** Synchronous version runs have no execution-owner lease and bind no
+  governed context, so the reference profile refuses their protected nodes (and an agent in them that can reach a mapped
+  tool); the development profile runs them on the legacy guarded path. Sub-workflows of an admitted worker run inherit the
+  parent's governed context for listed HTTP webhook and API-request nodes (#1130); their other protected effects are still
+  refused.
   Evaluation, gate and Aria previews are different: they run as previews, with protected tools stubbed, so that refusal
   does not apply. Refinement and calibration replays are not previews: an agent bound to a mapped tool (or handing off to
   one) is refused in the replay, so evaluating or calibrating such a workflow scores an error in the reference profile
@@ -424,8 +428,9 @@ non-read operations before transport, while declared read `GET`/`HEAD`/`OPTIONS`
 - **Bounded historical replay is a read-only comparison, not the Beta evidence package.** B09.3 records immutable,
   project- and principal-scoped model/read observations with content digests; B09.4 adds
   `POST /workflow-runs/{run_id}/replay`, which returns HTTP 200 only for a bounded, supported historical comparison.
-  Missing, tampered, foreign, malformed, unsupported or over-bound observations refuse with no live fallback. It does not
-  claim that the B14 evidence package exists; see the [reference-profile replay notes](../operate/reference-profile.md#bounded-historical-replay-b094-805).
+  Missing, tampered, foreign, malformed, unsupported or over-bound observations refuse with no live fallback. The evidence
+  package is a separate export, `GET /workflow-runs/{run_id}/evidence` (SDK `evidence()`, `caliberctl workflow evidence`);
+  see [Replay without another mutation](../operate/intervention-guide.md#6-replay-without-another-mutation).
 
 ## What stays from the alpha
 

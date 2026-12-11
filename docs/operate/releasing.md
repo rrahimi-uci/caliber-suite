@@ -187,8 +187,9 @@ pull it (below) and fix forward.
 
 ## Housekeeping
 
-The first tag, `caliber-v0.0.1`, was published as a normal release with no assets and holds the "Latest"
-badge. Mark it as a prerelease so that the badge is not claimed by something that cannot be installed:
+The first tag, `caliber-v0.0.1`, was published as a normal release with no assets. It was marked as a
+prerelease on 2026-10-24, together with `caliber-v0.1.0a1`, so no release holds the "Latest" badge. Every alpha keeps
+that rule: publish it with `--prerelease --latest=false`, and if an old release ever claims "Latest" again, demote it:
 
 ```bash
 gh release edit caliber-v0.0.1 --prerelease --latest=false
