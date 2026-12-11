@@ -106,6 +106,13 @@
   // Chromium cannot decode H.264 and seeks compressed video imprecisely.
   var FRAMES_ROOT = "../output/build/frames/";
 
+  // A clip name is only ever a plain file-name segment ("ask-first"); anything else is
+  // refused, so a data-clip value can never become a path or URL of its own.
+  function clipName(img) {
+    var name = img.getAttribute("data-clip") || "";
+    return /^[a-z0-9][a-z0-9-]*$/.test(name) ? name : null;
+  }
+
   // data-offset / data-until accept a number of seconds or the name of a mark
   // the capture script recorded (e.g. "sent", "done").
   function clipTime(meta, value, fallback) {
@@ -167,7 +174,9 @@
       });
       ff.style.opacity = fast && t >= start && t < end ? 1 : 0;
     }
-    var src = FRAMES_ROOT + img.getAttribute("data-clip") + "/" + String(n).padStart(5, "0") + ".jpg";
+    var name = clipName(img);
+    if (name === null) return Promise.resolve();
+    var src = FRAMES_ROOT + encodeURIComponent(name) + "/" + String(n).padStart(5, "0") + ".jpg";
     if (img.__src === src) return Promise.resolve();
     img.__src = src;
     img.src = src;
@@ -278,7 +287,12 @@
     var clips = document.querySelectorAll(".scene.active img[data-clip]");
     await Promise.all(
       Array.prototype.map.call(clips, function (img) {
-        return fetch(FRAMES_ROOT + img.getAttribute("data-clip") + "/meta.json")
+        var name = clipName(img);
+        if (name === null) {
+          console.warn("ignored a clip with an invalid name");
+          return Promise.resolve();
+        }
+        return fetch(FRAMES_ROOT + encodeURIComponent(name) + "/meta.json")
           .then(function (r) {
             if (!r.ok) throw new Error("missing");
             return r.json();
@@ -292,7 +306,7 @@
             var host = img.closest(".footage");
             if (host) {
               host.classList.add("missing");
-              host.setAttribute("data-missing", img.getAttribute("data-clip"));
+              host.setAttribute("data-missing", name);
             }
           });
       })
