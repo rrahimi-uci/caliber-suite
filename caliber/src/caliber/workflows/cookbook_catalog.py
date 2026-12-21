@@ -320,9 +320,11 @@ _RECIPES: tuple[dict[str, Any], ...] = (
 
 def _workflow_template(kind: str) -> dict[str, Any]:
     catalog = build_workflow_template_catalog()
-    return deepcopy(
+    # Annotated because deepcopy of an untyped catalog item is Any (mypy 2.5 reports no-any-return).
+    template: dict[str, Any] = deepcopy(
         next(item["manifest_template"] for item in catalog["templates"] if item["kind"] == kind)
     )
+    return template
 
 
 def _data_transform_node(

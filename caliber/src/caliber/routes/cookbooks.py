@@ -48,7 +48,9 @@ def _recipe_or_404(cookbook_id: str) -> dict[str, Any]:
     )
     if recipe is None:
         raise HTTPException(status_code=404, detail=f"cookbook {cookbook_id!r} not found")
-    return deepcopy(recipe)
+    # Annotated because deepcopy of an untyped catalog item is Any (mypy 2.5 reports no-any-return).
+    copied: dict[str, Any] = deepcopy(recipe)
+    return copied
 
 
 def _catalog_payload(request: Request) -> dict[str, Any]:
