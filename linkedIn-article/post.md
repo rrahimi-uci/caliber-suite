@@ -10,41 +10,40 @@ Attach the teaser video to the launch post, uploaded as a file, not pasted as a 
 ## 1. Launch post (with the teaser video)
 
 ```text
-An agent demo is easy. Then it meets a real week.
+🧠 An AI agent demo is easy. Then it meets a real enterprise week.
 
-Monday: a redeploy erases a running case.
-Tuesday: an uploaded document carries a hidden instruction.
-Wednesday: a request commits, but its confirmation is lost.
-Thursday: an auditor asks why.
-Friday: a cheaper model ships, with no code change.
+📅 Monday: a redeploy erases a running case.
+🛡️ Tuesday: an uploaded document carries a hidden instruction.
+🔁 Wednesday: a request commits, but its confirmation is lost.
+🔍 Thursday: an auditor asks why.
+⚠️ Friday: a cheaper model ships, with no code change.
 
-Five failures, and better reasoning fixes none of them. They all live in the system around the model.
+Five failures. Better reasoning fixes none of them. They all live in the system around the model.
 
-That week opens my book, Building an Enterprise General Intelligence Platform. Its argument is three sentences long:
+📘 That week opens my book, Building an Enterprise General Intelligence Platform. Its whole argument fits in three sentences:
 
-The model proposes.
-The system decides.
-The evidence proves.
+👉 The model proposes.
+👉 The system decides.
+👉 The evidence proves.
 
-Since the book came out in October, it has been downloaded more than 170 times, and many readers have asked me the same question: is there a platform that works the way the book describes?
+📈 Since it came out in October, the book has been downloaded more than 170 times, and many readers have asked me the same question: is there a platform that works the way the book describes?
 
-This is my answer. A book can only argue, so I am building the software that has to prove it: CALIBER, the book's open-source reference platform for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author, test, evaluate, review, apply, roll back.
+🛠️ This is my answer: CALIBER, the book's open-source reference platform for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author → test → evaluate → review → apply → roll back.
 
-I wrote up how the two connect:
+In the new article:
+🔹 How each day of that week became an executable test
+🔹 What works today, and what does not yet (it is an alpha, and the Beta gate says "hold")
+🔹 How it compares with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, including where they are ahead
+🔹 The roadmap, release by release, from the alpha to the whole book
+🔹 Why autonomy is a dial, set per use case, with a person as the owner at every level
 
-→ how each day of that week became an executable test
-→ what works today and what does not yet. It is an alpha, and the Beta gate currently says "hold"
-→ how it compares with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, including where they are ahead
-→ the roadmap, release by release, from the alpha to the whole book
-→ where it is going: autonomy as a dial, set per use case, with a person as the owner at every level
+📥 Free book (PDF): https://doi.org/10.5281/zenodo.23395148
+💻 CALIBER (Apache 2.0): https://github.com/rrahimi-uci/caliber-suite
+📝 Full article: first comment 👇
 
-Download the book, free PDF: https://doi.org/10.5281/zenodo.23395148
-Run CALIBER, Apache 2.0: https://github.com/rrahimi-uci/caliber-suite
-The full article is in the first comment.
+💬 Which day of that week is your team living in right now?
 
-Which day of that week is your team living in right now?
-
-#AIAgents #AIGovernance #MLOps #OpenSource #EnterpriseAI
+#AIAgents #AIGovernance #EnterpriseAI #MLOps #OpenSource
 ```
 
 First comment, posted right after:
