@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>CALIBER and the book: teaser scenes</title>
+<!--
+  Scenes of the LinkedIn teaser. render_teaser.py copies this file next to the overview video's scenes.css and
+  engine.js (and the book cover) and renders it with the overview video's pipeline, so the markup contract is the
+  one documented at the top of overview-video/scenes/engine.js: data-at, data-cue, data-out-cue, data-fx, footage
+  <img data-clip> with data-sync, and .camera data-zoom.
+
+  The bottom 190 px of every drawn scene stays clear for the burned-in captions.
+-->
+<link rel="stylesheet" href="scenes.css">
+<style>
+  /* ---------- t-week ---------- */
+  #t-week .title { position: absolute; left: 110px; right: 110px; top: 70px; font-size: 84px; font-weight: 900; letter-spacing: -0.03em; line-height: 1.06; }
+  #t-week .rows { position: absolute; left: 110px; right: 110px; top: 216px; display: flex; flex-direction: column; gap: 14px; }
+  #t-week .rowx { display: grid; grid-template-columns: 330px 1fr auto; align-items: center; gap: 26px; height: 118px; padding: 0 32px; border-radius: 24px; background: var(--card); border: 2px solid var(--border); }
+  #t-week .day { font-size: 50px; font-weight: 900; }
+  #t-week .what { font-size: 44px; font-weight: 600; }
+  #t-week .prop { font-size: 38px; font-weight: 800; padding: 10px 26px; border-radius: 999px; white-space: nowrap; color: #fecaca; background: rgba(248, 113, 113, .14); border: 2px solid rgba(248, 113, 113, .7); }
+
+  /* ---------- t-book ---------- */
+  #t-book .cover { position: absolute; left: 130px; top: 66px; height: 800px; border-radius: 14px; transform: rotate(-2deg); box-shadow: 0 40px 90px rgba(0, 0, 0, .6), 0 0 0 2px rgba(155, 138, 255, .45); }
+  #t-book .right { position: absolute; left: 850px; right: 90px; top: 84px; }
+  #t-book .bt { font-size: 52px; font-weight: 800; line-height: 1.16; margin-top: 16px; color: var(--text2); }
+  #t-book .by { font-size: 38px; font-weight: 600; color: var(--muted); margin-top: 10px; }
+  #t-book .motto { margin-top: 44px; font-size: 96px; font-weight: 900; line-height: 1.14; letter-spacing: -0.035em; }
+  #t-book .violet { color: var(--accent2); }
+
+  /* ---------- t-caliber ---------- */
+  #t-caliber .argue { font-size: 66px; font-weight: 700; color: var(--text2); }
+  #t-caliber .word { font-size: 190px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; margin-top: 8px; }
+  #t-caliber .what { font-size: 62px; font-weight: 850; letter-spacing: -0.02em; }
+  #t-caliber .beside { font-size: 46px; font-weight: 500; color: var(--text2); margin-top: 14px; }
+  #t-caliber .beside b { color: var(--text); }
+  #t-caliber .chips { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 44px; }
+  #t-caliber .pill { font-size: 44px; }
+
+  /* ---------- footage (the overview video's styles, restated for this page) ---------- */
+  .footage .callout { left: 56px; bottom: 220px; max-width: 1200px; }
+  .footage .callout.right { left: auto; right: 56px; }
+  .footage .callout.red { border-color: var(--red); }
+  .footage .callout .mono { font-size: 36px; }
+
+  /* ---------- t-ladder ---------- */
+  #t-ladder .kicker { position: absolute; left: 110px; top: 56px; }
+  #t-ladder .title { position: absolute; left: 110px; right: 110px; top: 104px; font-size: 76px; font-weight: 900; letter-spacing: -0.03em; }
+  #t-ladder .grid { position: absolute; left: 110px; right: 110px; top: 220px; display: grid; grid-template-columns: 560px repeat(4, 1fr); gap: 8px 12px; }
+  #t-ladder .hd { font-size: 28px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: center; }
+  #t-ladder .lvl { display: flex; align-items: center; gap: 18px; font-size: 37px; font-weight: 800; padding: 0 24px; height: 74px; border-radius: 18px; background: var(--card); border: 2px solid var(--border); white-space: nowrap; }
+  #t-ladder .lvl i { font-style: normal; font-family: var(--mono); font-size: 34px; color: var(--accent2); }
+  #t-ladder .cell { display: flex; align-items: center; justify-content: center; gap: 12px; height: 74px; border-radius: 18px; font-size: 36px; font-weight: 800; }
+  #t-ladder .cell small { font-size: 26px; font-weight: 700; opacity: .9; }
+  #t-ladder .h { color: #fde68a; background: rgba(251, 191, 36, .12); border: 2px solid rgba(251, 191, 36, .55); }
+  #t-ladder .a { color: #cffafe; background: rgba(34, 211, 238, .14); border: 2px solid rgba(34, 211, 238, .6); }
+  #t-ladder .rules { position: absolute; left: 110px; right: 110px; top: 790px; display: flex; gap: 16px; }
+  #t-ladder .rule { flex: 1; display: flex; align-items: center; justify-content: center; height: 86px; font-size: 34px; font-weight: 800; white-space: nowrap; padding: 0 22px; border-radius: 18px; border: 2px solid var(--border); background: rgba(139, 123, 255, .16); }
+  #t-ladder .rule.stamp { flex: .7; color: #fde68a; border: 3px solid var(--amber); background: rgba(251, 191, 36, .12); }
+
+  /* ---------- t-cta ---------- */
+  #t-cta .links { margin-top: 50px; display: flex; flex-direction: column; gap: 26px; align-items: center; }
+  #t-cta .link { display: flex; align-items: center; gap: 26px; padding: 22px 40px; border-radius: 26px; background: var(--card); border: 2px solid var(--border); }
+  #t-cta .link b { font-size: 46px; font-weight: 900; min-width: 300px; text-align: left; }
+  #t-cta .link b small { display: block; font-size: 30px; font-weight: 700; color: var(--text2); }
+  #t-cta .link span { font-family: var(--mono); font-size: 36px; color: var(--accent2); white-space: nowrap; }
+  #t-cta .link.long span { font-size: 28px; }
+  #t-cta .link.long b { min-width: 250px; }
+  #t-cta .last { margin-top: 44px; font-size: 54px; font-weight: 850; }
+</style>
+</head>
+<body>
+
+<!-- 1. The week -------------------------------------------------------------------------------------------- -->
+<section class="scene" id="t-week">
+  <div class="title" data-at="0.2" data-out-cue="then">An agent demo is easy.</div>
+  <div class="title" data-cue="then" data-out-cue="five">Then it meets <span class="grad">a real week.</span></div>
+  <div class="title" data-cue="five" data-fx="fade">Five failures. <span class="grad">None is intelligence.</span></div>
+  <div class="rows">
+    <div class="rowx" data-cue="monday"><div class="day">Monday</div><div class="what">A redeploy erases a running case</div><div class="prop">Durability</div></div>
+    <div class="rowx" data-cue="tuesday"><div class="day">Tuesday</div><div class="what">A document carries a hidden instruction</div><div class="prop">Trust boundaries</div></div>
+    <div class="rowx" data-cue="wednesday"><div class="day">Wednesday</div><div class="what">A request commits; the reply is lost</div><div class="prop">Transactional effects</div></div>
+    <div class="rowx" data-cue="thursday"><div class="day">Thursday</div><div class="what">An auditor asks why</div><div class="prop">Evidence</div></div>
+    <div class="rowx" data-cue="friday"><div class="day">Friday</div><div class="what">A cheaper model ships, no code change</div><div class="prop">Release control</div></div>
+  </div>
+</section>
+
+<!-- 2. The book -------------------------------------------------------------------------------------------- -->
+<section class="scene" id="t-book">
+  <img class="cover" src="book-cover.png" alt="" data-at="0.2" data-fx="zoom">
+  <div class="right">
+    <div class="kicker" data-at="0.4">The book</div>
+    <div class="bt" data-cue="building">Building an Enterprise General Intelligence Platform</div>
+    <div class="by" data-cue="building" data-cue-offset="0.4">Reza Rahimi, PhD</div>
+    <div class="motto">
+      <div data-cue="model" data-fx="left">The model <span class="violet">proposes.</span></div>
+      <div data-cue="system" data-fx="left">The system <span class="cyan">decides.</span></div>
+      <div data-cue="evidence" data-fx="left">The evidence <span class="green">proves.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. What CALIBER is ------------------------------------------------------------------------------------- -->
+<section class="scene" id="t-caliber">
+  <div class="safe center">
+    <div class="argue" data-at="0.2" data-out-cue="caliber">A book can only argue.</div>
+    <div class="word grad" data-cue="caliber" data-fx="zoom">CALIBER</div>
+    <div class="what" data-cue="open-source">The open-source control plane for AI agents</div>
+    <div class="beside" data-cue="beside">runs beside <b>MLflow</b> · governs what an agent is made of</div>
+    <div class="chips">
+      <span class="pill" data-cue="prompts" data-fx="pop">Prompts</span>
+      <span class="pill" data-cue="tools" data-fx="pop">Tools</span>
+      <span class="pill" data-cue="skills" data-fx="pop">Skills</span>
+      <span class="pill" data-cue="workflows" data-fx="pop">Workflows</span>
+      <span class="pill" data-cue="knowledge" data-fx="pop">Knowledge bases</span>
+    </div>
+  </div>
+</section>
+
+<!-- 4. A failure, pinned (real footage) -------------------------------------------------------------------- -->
+<section class="scene" id="t-footage-fail">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.737,0.42,1.9],["pins",0.5,0.45,1.15],["step",0.72,0.42,2.0],["here",0.5,0.5,1.0],["got",0.45,0.6,1.7]]'>
+      <img class="clip" data-clip="fail" data-sync='[[0,"failed"],["pins","diagnostics"],["step","diagnostics+5"],["here","debugger"],["got","cause"]]' data-until="retry-0.7">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">!</span><span>Detect · diagnose<span class="sublabel">a real run, a real failure</span></span></div>
+    <div class="callout red right" data-cue="tripped" data-fx="pop"><span class="mono">lookup → 503 · decide → KeyError: 'tier'</span></div>
+  </div>
+</section>
+
+<!-- 5. Autonomy with an audit trail (real footage) --------------------------------------------------------- -->
+<section class="scene" id="t-footage-aria">
+  <div class="footage">
+    <div class="camera" data-zoom='[[0,0.75,0.45,2.0],["@draft",0.75,0.40,2.1]]'>
+      <img class="clip" data-clip="full-autonomy" data-offset="done" data-until="end" data-at="0" data-dur="0.01" data-out-cue="three">
+    </div>
+    <div class="camera" data-zoom='[[0,0.5,0.5,1.0],["@filtered",0.45,0.45,1.5]]'>
+      <img class="clip" data-clip="audit" data-cue="three" data-fx="fade" data-dur="0.4" data-offset="2.6" data-until="end">
+    </div>
+    <div class="shade"></div>
+    <div class="label" data-at="0.2" data-fx="left"><span class="lvl">4</span><span>Aria · full autonomy<span class="sublabel">distinct identities · audit trail</span></span></div>
+    <div class="callout right" data-cue="lands" data-fx="pop">The model can never approve or publish</div>
+  </div>
+</section>
+
+<!-- 6. Where this is going --------------------------------------------------------------------------------- -->
+<section class="scene" id="t-ladder">
+  <div class="kicker" data-at="0.2">Where this is going</div>
+  <div class="title" data-cue="autonomy">Autonomy is a dial, <span class="grad">per use case</span></div>
+  <div class="grid">
+    <div class="hd" style="text-align:left;padding-left:24px" data-cue="six">Level</div><div class="hd" data-cue="six">Editor</div><div class="hd" data-cue="six">Reviewer</div><div class="hd" data-cue="six">Approver</div><div class="hd" data-cue="six">Owner</div>
+
+    <div class="lvl" data-cue="six" data-fx="left"><i>L0</i>Manual</div><div class="cell h" data-cue="six" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-fx="fade">Human</div>
+    <div class="lvl" data-cue="six" data-cue-offset="0.2" data-fx="left"><i>L1</i>Assisted</div><div class="cell h" data-cue="six" data-cue-offset="0.2" data-fx="fade">Human <small>+ drafts</small></div><div class="cell h" data-cue="six" data-cue-offset="0.2" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-cue-offset="0.2" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-cue-offset="0.2" data-fx="fade">Human</div>
+    <div class="lvl" data-cue="six" data-cue-offset="0.4" data-fx="left"><i>L2</i>Agent editor</div><div class="cell a" data-cue="editor" data-fx="pop">Agent</div><div class="cell h" data-cue="six" data-cue-offset="0.4" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-cue-offset="0.4" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-cue-offset="0.4" data-fx="fade">Human</div>
+    <div class="lvl" data-cue="six" data-cue-offset="0.6" data-fx="left"><i>L3</i>Agent review</div><div class="cell a" data-cue="editor" data-cue-offset="0.15" data-fx="pop">Agent</div><div class="cell a" data-cue="reviewer" data-fx="pop">Agent</div><div class="cell h" data-cue="six" data-cue-offset="0.6" data-fx="fade">Human</div><div class="cell h" data-cue="six" data-cue-offset="0.6" data-fx="fade">Human</div>
+    <div class="lvl" data-cue="six" data-cue-offset="0.8" data-fx="left"><i>L4</i>Bounded agent approval</div><div class="cell a" data-cue="editor" data-cue-offset="0.3" data-fx="pop">Agent</div><div class="cell a" data-cue="reviewer" data-cue-offset="0.15" data-fx="pop">Agent</div><div class="cell a" data-cue="approver" data-fx="pop">Agent <small>reversible</small></div><div class="cell h" data-cue="six" data-cue-offset="0.8" data-fx="fade">Human</div>
+    <div class="lvl" data-cue="six" data-cue-offset="1.0" data-fx="left"><i>L5</i>Governed autonomy</div><div class="cell a" data-cue="editor" data-cue-offset="0.45" data-fx="pop">Agent</div><div class="cell a" data-cue="reviewer" data-cue-offset="0.3" data-fx="pop">Agent</div><div class="cell a" data-cue="approver" data-cue-offset="0.15" data-fx="pop">Agent <small>in risk tier</small></div><div class="cell h" data-cue="six" data-cue-offset="1.0" data-fx="fade">Human</div>
+  </div>
+  <div class="rules">
+    <div class="rule" data-cue="owner" data-fx="pop">The owner is always a person</div>
+    <div class="rule" data-cue="promote" data-fx="pop">Humans promote, the system demotes</div>
+    <div class="rule stamp" data-cue="designed" data-fx="pop">Designed · not built yet</div>
+  </div>
+</section>
+
+<!-- 7. Read and run ---------------------------------------------------------------------------------------- -->
+<section class="scene" id="t-cta">
+  <div class="safe center">
+    <div class="h1" data-at="0.2">Run the code. <span class="grad">Read the book.</span></div>
+    <div class="links">
+      <div class="link" data-cue="alpha"><b>CALIBER<small>alpha · Apache 2.0</small></b><span>github.com/rrahimi-uci/caliber-suite</span></div>
+      <div class="link long" data-cue="book"><b>The book<small>free to read</small></b><span>github.com/rrahimi-uci/building-enterprise-general-intelligence</span></div>
+    </div>
+    <div class="last" data-cue="both" data-fx="pop">Both links are in the article</div>
+  </div>
+</section>
+
+<div class="progress"><div class="progress-fill"></div></div>
+<div id="fader"></div>
+<script src="engine.js"></script>
+</body>
+</html>

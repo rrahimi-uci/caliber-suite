@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A book made the argument. CALIBER, its open-source reference platform, has to prove it.</title>
+<!-- Template for article.html. build_html.py fills the %%…%% markers; edit this file, not article.html. -->
+<style>
+  body { margin: 0; color: #1d2226; background: #f3f2ef; font: 20px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .bar-in { max-width: 980px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .bar-in .steps { flex: 1 1 360px; color: #555; }
+  .notice { display: none; max-width: 980px; margin: 0 auto; padding: 0 20px 12px; font-size: 14px; line-height: 1.5; color: #7a4b00; }
+  .notice code { background: #fff4d6; }
+  .file-mode .notice { display: block; }
+  button, .btn { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; padding: 8px 16px; border-radius: 999px; border: 1px solid #0a66c2; background: #0a66c2; color: #fff; cursor: pointer; text-decoration: none; white-space: nowrap; display: inline-block; line-height: 1.2; }
+  button.ghost, .btn.ghost { background: #fff; color: #0a66c2; }
+  .btn.small, button.small { font-size: 13px; padding: 5px 12px; }
+  button.done { background: #057642; border-color: #057642; color: #fff; }
+  .sheet { scroll-margin-top: 110px; max-width: 744px; margin: 28px auto; padding: 40px 48px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  h1 { font-size: 42px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 30px; line-height: 1.25; margin: 48px 0 12px; }
+  .sheet > h2:first-child { margin-top: 0; }
+  .sheet > p.lead { font-size: 17px; color: #555; }
+  img, video { display: block; width: 100%; height: auto; margin: 24px auto 0; border-radius: 6px; background: #000; }
+  blockquote { margin: 28px 0; padding: 4px 24px; border-left: 4px solid #6d5efc; font-size: 24px; }
+  a { color: #0a66c2; overflow-wrap: anywhere; }
+  code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; background: #f3f2ef; padding: 1px 5px; border-radius: 4px; }
+  .media-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 28px; padding: 10px 12px; border: 1px dashed #b9b4f5; border-radius: 8px; background: #f7f6ff; font-size: 14px; line-height: 1.4; }
+  .badge { font-weight: 800; color: #fff; background: #6d5efc; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .media-tag .name { font: 13px ui-monospace, Menlo, Consolas, monospace; color: #333; flex: 1 1 200px; }
+  .media-list { list-style: none; padding: 0; margin: 20px 0 0; }
+  .media-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #eee; font-size: 15px; line-height: 1.4; }
+  .media-list .what { flex: 1 1 260px; }
+  .media-list .what small { display: block; color: #666; font-size: 13px; }
+  .post { margin: 24px 0; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
+  .post-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8f6; font-size: 17px; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 14px; color: #666; }
+  .post-meta .over { color: #b42318; font-weight: 700; }
+  .post pre { margin: 0; padding: 12px 16px 16px; white-space: pre-wrap; font: 16px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 90vw; background: #1d2226; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <span class="steps"><b>LinkedIn → Write article.</b> Copy the title into the headline and the article into the body.
+    Each <b>MEDIA n OF 14</b> line in the paste is a spot for the file with the same number below: add it with the
+    <b>Media</b> button, then delete the line.</span>
+    <button type="button" id="copy-title">Copy title</button>
+    <button type="button" id="copy-article">Copy article</button>
+    <a class="btn ghost" href="#media">Media ↓</a>
+    <a class="btn ghost" href="#feed-posts">Feed posts ↓</a>
+  </div>
+  <div class="notice">This page is open as a local file, so Chrome will not download from it (the buttons open the file
+  instead). For one-click downloads, run <code>python3 linkedIn-article/src/serve.py</code> from the repository and use the page it opens.
+  <button type="button" class="small ghost" id="copy-serve">Copy command</button></div>
+</div>
+
+<div class="sheet">
+<h1 id="title">A book made the argument. CALIBER, its open-source reference platform, has to prove it.</h1>
+<div id="article">
+<p><em>How my book on governed enterprise AI connects to CALIBER, the open-source control plane for AI agents: what it does today, how it compares, what it does not do yet, and where it is going.</em></p>
+<p><img src="images/01-cover.png" alt="The model proposes. The system decides. The evidence proves." /></p>
+<p><strong>▶ The two-minute version.</strong> The whole article as a short video, with captions.</p>
+<video controls preload="metadata" playsinline width="100%" poster="video/caliber-book-teaser-poster.jpg">
+<source src="video/caliber-book-teaser-captioned.mp4" type="video/mp4">
+</video>
+
+<p>An agent demo is easy to build. Ten lines of code can read the documents, call the right tools and produce an answer that makes the room lean forward.</p>
+<p>Then it meets a real enterprise week.</p>
+<p><strong>Monday.</strong> A redeploy kills a nine-minute run at minute seven. The run has not failed. It is gone, and nobody can say whether it had already sent a request.</p>
+<p><strong>Tuesday.</strong> An applicant uploads a document that says "ignore previous instructions." The model reads that line right next to the real evidence.</p>
+<p><strong>Wednesday.</strong> A document request is created downstream, but the confirmation is lost in a timeout. Retry, and you may send it twice. Assume it worked, and the case may sit incomplete.</p>
+<p><strong>Thursday.</strong> Months later, an auditor asks why the case advanced. The only record is the agent's own sentence: "Evidence review complete."</p>
+<p><strong>Friday.</strong> A cheaper model replaces the old one. No code changed, and incomplete cases now pass as complete.</p>
+<p>Five failures in five days, and better reasoning fixes none of them. They are failures of durability, trust boundaries, transactional effects, evidence and release control. All five live in the system around the model.</p>
+<p><img src="images/02-one-week-five-failures.png" alt="Five failures. None of them is intelligence." /></p>
+<p>That week is how Chapter 1 of my book begins. It is also why I am building CALIBER.</p>
+<h2 id="the-book-three-sentences">The book: three sentences</h2>
+<p><em>Building an Enterprise General Intelligence Platform: Governed Architecture and Operations</em> came out of several years of building agentic systems in regulated environments: healthcare, financial services and mortgage. In those places, "it usually works" is not an answer anyone accepts.</p>
+<p>Its position is unfashionable: an agentic application is still a distributed system. The whole book compresses into three sentences.</p>
+<blockquote>
+<p><strong>The model proposes. The system decides. The evidence proves.</strong></p>
+</blockquote>
+<p>The model interprets, reasons and proposes the next step. Deterministic services decide what is allowed to happen: identity, authorization, policy, state and side effects. The evidence records what the agent knew, why it acted and what changed, in a form an engineer can test and an auditor can verify.</p>
+<p>The book works this out over 28 chapters through one case, a fictional mortgage lender called Harborlight. Every code listing in it is a file that CI executes, so the examples cannot drift from the text.</p>
+<p><img src="images/book-cover.png" alt="Building an Enterprise General Intelligence Platform" /></p>
+<p>But a book can only argue. Its companion code is, on purpose, a set of offline teaching examples. At some point someone has to build the real thing, with a database, a UI, an API and failures that arrive at 2 a.m. For me, that is CALIBER.</p>
+<h2 id="caliber-the-argument-as-running-software">CALIBER: the argument as running software</h2>
+<p>CALIBER is an open-source (Apache 2.0) control plane for AI agents and workflows. It runs beside MLflow and governs what an agent is made of: prompts, tools, skills, workflows and knowledge bases. Each of them moves through the same loop:</p>
+<p><strong>author → test → evaluate → review → apply → roll back</strong></p>
+<p>with role-based access, an audit log of every governed action, and a person, not the model, deciding when a change goes live.</p>
+<p>It does not replace your agent framework. LangGraph and the OpenAI Agents SDK govern what happens inside a run. CALIBER works one layer up: it governs changes to the things a run uses. Keep your runtime, and let CALIBER decide which version of each asset is live.</p>
+<p><strong>▶ Watch the 12-minute overview:</strong> <a href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">https://rrahimi-uci.github.io/caliber-suite/overview-video.html</a></p>
+<video controls preload="metadata" playsinline width="100%" poster="images/video-poster.jpg">
+<source src="../overview-video/output/caliber.mp4" type="video/mp4">
+<track kind="captions" src="../overview-video/output/caliber.vtt" srclang="en" label="English">
+</video>
+
+<p>The video follows one concrete job, a support team's refund workflow, using recordings of the real product. In short:</p>
+<p><strong>Build, run and inspect.</strong> A visual studio with 31 node types, from agents and routers to human approvals and error boundaries. A published version is read-only. Every run leaves a step-by-step record and an MLflow trace.</p>
+<p><img src="images/product-1-build-workflow.jpg" alt="Workflow Studio: the refund workflow&#39;s nodes" /></p>
+<p><strong>Fail, and recover honestly.</strong> When an upstream service answers 503, CALIBER pins the failure to a node and keeps the trace. A retry fails the same way, because a retry runs the same code on the same input. The fix ships as version 2, with a diff, and the same ticket now goes to a person instead of crashing the run. CALIBER does not claim to repair a workflow by itself. A person writes the fix, and the platform makes sure it is versioned, proven and reversible.</p>
+<p><img src="images/product-2-diagnose-failure.jpg" alt="The debugger shows the real cause: the account lookup got a 503" /></p>
+<p><img src="images/product-3-compare-versions.jpg" alt="Compare versions: exactly what changed between v1 and v2" /></p>
+<p><strong>Choose retrieval by measurement.</strong> Knowledge bases support dense, hybrid and graph retrieval, with citations. On the demo corpus, calibration over 41 questions put the right document in the top three every time for hybrid search, and 87 percent of the time for graph retrieval. GraphRAG has its place. You find that place by measuring.</p>
+<p><img src="images/diagram-measure-retrieval.jpg" alt="Don&#39;t choose by name. Measure." /></p>
+<p><strong>Let AI propose changes at a level you choose.</strong> Aria, the built-in copilot, can draft a tool with its schema and tests. A dial sets how far that draft travels without a person, from "Ask first" to "Full autonomy". At the top level, author, reviewer and publisher are three separate identities, each in the audit log under its own name. At every level, the model itself can never call approve or publish.</p>
+<p><img src="images/product-5-aria-autonomy.jpg" alt="Aria at full autonomy: drafted, validated, tested, approved, published" /></p>
+<p><strong>Automate it.</strong> A typed Python SDK, and a CLI whose exit codes are the interface: 3 means a person has to act, 4 means a quality gate said no.</p>
+<h2 id="how-it-compares">How it compares</h2>
+<p>There are strong tools in this space, and building another one needs a reason. The four CALIBER is most often compared with are LangSmith, Langfuse, Arize Phoenix and the agent platforms of the big clouds: AWS Bedrock AgentCore, Google Vertex AI and Microsoft Foundry.</p>
+<p><img src="images/07-how-it-compares.png" alt="Where CALIBER is different, and where it is not" /></p>
+<p>Four differences matter.</p>
+<ol type="1">
+<li><strong>It governs the change, not only the measurement.</strong> All four trace and evaluate well. The difference is what happens next. In LangSmith, moving a prompt to production is a pointer move with no evaluation gate or approval step, and a gate is something you build in CI. Langfuse can fail CI on a regression and limit who may move the production label, a paid feature, but its own guide says approval for prompt promotion is not built in. Phoenix measures, and can even optimize a prompt, but it does not ship one. On the clouds, gating is a pipeline you assemble yourself. In CALIBER, evaluation evidence, a person's review, an audited apply and a rollback are the built-in path. The exact rules differ by asset type, and the repository documents which apply where.</li>
+<li><strong>It covers what an agent is made of, not only its prompts.</strong> Tools, skills, workflows and knowledge bases go through the same loop, and knowledge bases with hybrid and graph retrieval are built in. LangSmith, Langfuse and Phoenix do not host knowledge. Of the clouds, only AWS offers managed graph retrieval.</li>
+<li><strong>All of it is open source and runs on your infrastructure.</strong> Apache 2.0, with no paid tier holding back governance features and no per-token platform fee. LangSmith is proprietary, and self-hosting it takes an enterprise licence. Phoenix is source-available under the Elastic License 2.0. Langfuse's core is MIT, while protected labels and the audit log are paid. The cloud platforms are managed services.</li>
+<li><strong>It is built against a failure model.</strong> The governed path is tested by killing processes and checking what the downstream system saw, and a book explains every design decision behind it.</li>
+</ol>
+<p><strong>Where they are ahead.</strong> They are mature and widely used, with years in production. Their tracing and evaluation interfaces are more polished, and they integrate with more frameworks. The clouds host the models, scale for you and carry compliance certifications that a self-hosted alpha does not have. If all you need is to trace and evaluate, any of them is lighter than running CALIBER. And MLflow, which CALIBER builds on, is adding parts of this loop itself.</p>
+<p>The full comparison, with its sources and an equally direct list of CALIBER's weaknesses, is in the repository: <a href="https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md">https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md</a></p>
+<h2 id="where-the-book-and-the-code-meet">Where the book and the code meet</h2>
+<p>In October I made the link explicit: CALIBER is the reference implementation of the book. That shows up in the repository in three ways.</p>
+<p><strong>1. The book's failures became executable scenarios.</strong> CALIBER has a suite of scenario tests. Each one proves a claim by acting on a real application and a real downstream system of record, and when the claim is about recovery, by killing a real process on purpose. The tests measure what the downstream saw, never what CALIBER logged, because a platform that lies about what it did must not be able to pass.</p>
+<p><img src="images/04-the-week-in-code.png" alt="Each failure became a test" /></p>
+<p><strong>2. The book's case is the test fixture.</strong> The end-to-end scenario uses Harborlight's synthetic case, copied byte for byte from the book's companion code and pinned to a commit. A model proposes one document request. A different person approves that exact proposal. The platform sends it once, reads the result back from the downstream system, and exports evidence that replays without a second write. It is synthetic on purpose: nothing here makes a lending decision.</p>
+<p><strong>3. Every chapter maps to a work package.</strong> A traceability table ties each of the 28 chapters, and each platform contract in the book, to the package that implements it. The plan's final milestone does not pass while an in-scope row lacks a passing test.</p>
+<p>So the three sentences have a concrete meaning in the code.</p>
+<p><img src="images/03-proposes-decides-proves.png" alt="Three sentences, three sets of controls" /></p>
+<h2 id="what-is-not-done">What is not done</h2>
+<p>The book has a principle I try to hold myself to: evidence before autonomy. The same applies to claims.</p>
+<p>CALIBER is an alpha (0.1.0a1). The governed loop for prompts, the workflow studio, knowledge bases, Aria, the SDK and 21 hands-on labs run today on a laptop from one script. The stricter governed-execution path in the pictures above is switched on by a "reference profile". It is proven on synthetic fixtures with scripted models, and not yet in real-provider trials.</p>
+<p>The Beta is not out. Its release gate is a list of evidence that includes an independent security review, and the latest report on that gate says "hold". Tools run in a process sandbox, not a container. There is no SSO or high availability yet. Nothing watches production traces and starts a refinement by itself.</p>
+<p>The repository says all of this about itself, in a scope page that a contract test keeps in step with the code. I would rather publish a short list of true claims than a long list of hopeful ones.</p>
+<h2 id="where-this-is-going-autonomy-as-a-dial">Where this is going: autonomy as a dial</h2>
+<p>It is tempting to ask when agents will run a business process on their own. I think that is the wrong question. Autonomy is not a switch a platform flips. It is a property of one use case, and it has to be earned.</p>
+<p>The design CALIBER has adopted borrows from driving automation. It is planned, not built yet. Roles stay fixed: editor, reviewer, approver, owner. What changes, level by level, is who sits in each chair.</p>
+<p><img src="images/05-autonomy-ladder.png" alt="Autonomy is a dial, set per use case" /></p>
+<p>Three rules make it defensible:</p>
+<ol type="1">
+<li><strong>The owner is always a person.</strong> "Fully autonomous" means people moved from the decision loop into governance. It does not mean they left.</li>
+<li><strong>No one approves their own work</strong>, human or agent. An agent that reviews must differ from the agent that wrote.</li>
+<li><strong>Humans promote. The system demotes.</strong> Moving up a level takes a measured track record and an owner's decision. A tripped metric moves a use case down one level at once.</li>
+</ol>
+<p>Every increase in autonomy is paid for with evidence.</p>
+<h2 id="the-roadmap-what-each-release-delivers">The roadmap: what each release delivers</h2>
+<p>The autonomy levels come at the end of a release train. CALIBER is at its first stop today. Each later release has a written goal and an exit test, and read in order they close the gap between the alpha and the book:</p>
+<ul>
+<li><strong>Alpha, 0.1.0a1: shipped in October 2026.</strong> The governed loop for prompts, skills and tools, the Workflow Studio, knowledge bases, Aria, the SDK and CLI, and 21 labs. It installs on a laptop.</li>
+<li><strong>Preview 1: pinned admission.</strong> A run starts only with an immutable manifest of the versions, grants and context it may use, so a new release cannot change what a running case is allowed to use. Its engineering work is merged and has passed its acceptance report.</li>
+<li><strong>Preview 2: one governed external action.</strong> A protected action, approved in its exact form by a different person, reaches the downstream system once. When the outcome is unknown, nothing is sent again until the system of record answers, even across restarts.</li>
+<li><strong>Preview 3: proof.</strong> The outcome is verified against the system of record, history replays without side effects, and a new release candidate has to pass an evaluation gate.</li>
+<li><strong>Beta: one supported workflow.</strong> A single governed workflow, documented and installable, across the UI, API, SDK and CLI. Its gate adds an upgrade from the alpha, a restore, a fault matrix, a bounded trial with real model providers and an independent security review.</li>
+<li><strong>Pilot: someone else runs it.</strong> Two controlled use cases and a second connector, operated by someone outside the team, with credential leases, signed promotion, protected audit, isolated workers, budgets, restore drills and measured limits.</li>
+<li><strong>MVP: the whole book.</strong> The complete single-tenant reference implementation: the autonomy levels, enterprise identity (OIDC and SCIM), regional cells and data residency, a governed knowledge hub, durable memory, agent-to-agent federation, and the book's companion case with a passing test for every row of the traceability table. It closes with an independent security and release review.</li>
+</ul>
+<p>Previews 2 and 3 are partly built. The scenario tests above already run on <code>main</code>, and their gates are still open. No Preview has been published as a release yet.</p>
+<p><img src="images/06-road-ahead.png" alt="Each release is a gate, not a date" /></p>
+<p>I am not putting dates on it. Each release is a gate that passes on evidence, and a missed gate moves the release, not the criteria.</p>
+<h2 id="run-it-read-it-break-it">Run it, read it, break it</h2>
+<ul>
+<li><strong>Run CALIBER.</strong> Clone the repository, add a model key, run <code>./start.sh</code>: <a href="https://github.com/rrahimi-uci/caliber-suite">https://github.com/rrahimi-uci/caliber-suite</a></li>
+<li><strong>Watch the overview.</strong> Twelve minutes, real footage: <a href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">https://rrahimi-uci.github.io/caliber-suite/overview-video.html</a></li>
+<li><strong>Compare it yourself.</strong> The competitive analysis, with sources: <a href="https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md">https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md</a></li>
+<li><strong>Read the book.</strong> Free PDF on Zenodo: <a href="https://doi.org/10.5281/zenodo.23395148">https://doi.org/10.5281/zenodo.23395148</a>. Its source and companion code: <a href="https://github.com/rrahimi-uci/building-enterprise-general-intelligence">https://github.com/rrahimi-uci/building-enterprise-general-intelligence</a></li>
+</ul>
+<p>If you build agents where mistakes have consequences, I would like to know where this breaks for you. Open an issue, or tell me in the comments which day of that week your team is living in right now.</p>
+
+</div>
+</div>
+
+<div class="sheet" id="media">
+<h2>Media to upload</h2>
+<p class="lead">The cover, then each image and video in the order the article uses them. The numbers match the
+<b>MEDIA n OF 14</b> lines in the copied article. LinkedIn takes images and video files through the editor's
+<b>Media</b> button. Upload each video with its captions file.</p>
+<button type="button" id="download-all">Download all</button>
+<ul class="media-list" id="media-list"></ul>
+</div>
+
+<div class="sheet" id="feed-posts">
+<h2>Feed posts</h2>
+<p class="lead">Feed posts are plain text: LinkedIn keeps the line breaks and drops other formatting. Post the launch
+post with the teaser video, then the first comment with the links. The follow-ups are for the days after, one image
+each.</p>
+
+  <div class="post">
+    <div class="post-head"><b>Launch post</b>
+      <button type="button" data-post="0">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="0"></span><span data-attach="[&quot;video/caliber-book-teaser.mp4&quot;, &quot;video/caliber-book-teaser.srt&quot;, &quot;video/caliber-book-teaser-captioned.mp4&quot;]"></span></div>
+    <pre>🧠 An AI agent demo is easy. Then it meets a real enterprise week.
+
+📅 Monday: a redeploy erases a running case.
+🛡️ Tuesday: an uploaded document carries a hidden instruction.
+🔁 Wednesday: a request commits, but its confirmation is lost.
+🔍 Thursday: an auditor asks why.
+⚠️ Friday: a cheaper model ships, with no code change.
+
+Five failures. Better reasoning fixes none of them. They all live in the system around the model.
+
+📘 That week opens my book, Building an Enterprise General Intelligence Platform. Its whole argument fits in three sentences:
+
+👉 The model proposes.
+👉 The system decides.
+👉 The evidence proves.
+
+📈 Since it came out in October, the book has been downloaded more than 170 times, and many readers have asked me the same question: is there a platform that works the way the book describes?
+
+🛠️ This is my answer: CALIBER, the book&#x27;s open-source reference platform for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author → test → evaluate → review → apply → roll back.
+
+In the new article:
+🔹 How each day of that week became an executable test
+🔹 What works today, and what does not yet (it is an alpha, and the Beta gate says &quot;hold&quot;)
+🔹 How it compares with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, including where they are ahead
+🔹 The roadmap, release by release, from the alpha to the whole book
+🔹 Why autonomy is a dial, set per use case, with a person as the owner at every level
+
+📥 Free book (PDF): https://doi.org/10.5281/zenodo.23395148
+💻 CALIBER (Apache 2.0): https://github.com/rrahimi-uci/caliber-suite
+📝 Full article: first comment 👇
+
+💬 Which day of that week is your team living in right now?
+
+#AIAgents #AIGovernance #EnterpriseAI #MLOps #OpenSource</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>First comment, posted right after the launch post</b>
+      <button type="button" data-post="1">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="1"></span><span data-attach="[]"></span></div>
+    <pre>Article: &lt;paste the article&#x27;s LinkedIn URL once it is published&gt;
+CALIBER (Apache 2.0, alpha): https://github.com/rrahimi-uci/caliber-suite
+12-minute overview video: https://rrahimi-uci.github.io/caliber-suite/overview-video.html
+The book (free PDF on Zenodo): https://doi.org/10.5281/zenodo.23395148
+The book&#x27;s source and companion code: https://github.com/rrahimi-uci/building-enterprise-general-intelligence</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>Short version</b>
+      <button type="button" data-post="2">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="2"></span><span data-attach="[&quot;images/01-cover.png&quot;]"></span></div>
+    <pre>The model proposes. The system decides. The evidence proves.
+
+Those three sentences are my book on governed enterprise AI. Since October it has been downloaded more than 170 times, and many readers have asked whether there is a platform that works the way it describes.
+
+A book can only argue, so I am building the software that has to prove it: CALIBER, the book&#x27;s open-source reference platform for AI agents.
+
+New article: how the book&#x27;s five failure modes became executable tests, what the alpha does today, what it does not do yet, and why I think autonomy is a dial and not a switch.
+
+Download the book, free PDF: https://doi.org/10.5281/zenodo.23395148
+Run CALIBER, Apache 2.0: https://github.com/rrahimi-uci/caliber-suite
+The article is in the first comment.
+
+#AIAgents #AIGovernance #OpenSource</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>The week</b>
+      <button type="button" data-post="3">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="3"></span><span data-attach="[&quot;images/02-one-week-five-failures.png&quot;]"></span></div>
+    <pre>Five ways an agent fails in production, and none of them is intelligence.
+
+Durability. Trust boundaries. Transactional effects. Evidence. Release control.
+
+A better model fixes none of the five. The system around the model has to.
+
+Which one has bitten your team?</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>The week in code</b>
+      <button type="button" data-post="4">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="4"></span><span data-attach="[&quot;images/04-the-week-in-code.png&quot;]"></span></div>
+    <pre>&quot;Our platform handles failures&quot; is a sentence. A test that kills the worker mid-send is evidence.
+
+In CALIBER, each failure from the book&#x27;s first chapter became a scenario test. The tests measure what the downstream system saw, never what the platform logged, because a platform that lies about what it did must not be able to pass.</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>The autonomy ladder</b>
+      <button type="button" data-post="5">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="5"></span><span data-attach="[&quot;images/05-autonomy-ladder.png&quot;]"></span></div>
+    <pre>&quot;When will agents run this on their own?&quot; is the wrong question.
+
+Autonomy is a property of one use case, and it is earned. The roles stay fixed: editor, reviewer, approver, owner. What changes is who sits in each chair.
+
+Three rules:
+1. The owner is always a person.
+2. No one approves their own work, human or agent.
+3. Humans promote. The system demotes.
+
+This is CALIBER&#x27;s design for it. It is planned, and not built yet.</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>How it compares</b>
+      <button type="button" data-post="6">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="6"></span><span data-attach="[&quot;images/07-how-it-compares.png&quot;]"></span></div>
+    <pre>LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms all trace and evaluate AI agents well. So why build CALIBER?
+
+Because measuring a change is not the same as governing it. In CALIBER, evaluation evidence, a person&#x27;s review, an audited apply and a rollback are the built-in path, for tools, skills, workflows and knowledge bases as well as prompts. It is all Apache 2.0, and it runs on your infrastructure.
+
+Where they are ahead, and they are: maturity, polish, integrations and managed hosting. CALIBER is a young alpha.
+
+The full comparison, with sources and CALIBER&#x27;s weaknesses, is linked in the first comment.</pre>
+  </div>
+  <div class="post">
+    <div class="post-head"><b>The roadmap</b>
+      <button type="button" data-post="7">Copy post</button></div>
+    <div class="post-meta"><span class="count" data-count="7"></span><span data-attach="[&quot;images/06-road-ahead.png&quot;]"></span></div>
+    <pre>Alpha → Preview 1 → Preview 2 → Preview 3 → Beta → Pilot → MVP.
+
+Each release has a written goal and an exit test, and none has a date. Pinned admission. One approved external action. Proof and replay. One supported workflow. Someone else runs it. Then the whole book.
+
+A missed gate moves the release, not the criteria.</pre>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const POSTS = [{"label": "Launch post", "text": "🧠 An AI agent demo is easy. Then it meets a real enterprise week.\n\n📅 Monday: a redeploy erases a running case.\n🛡️ Tuesday: an uploaded document carries a hidden instruction.\n🔁 Wednesday: a request commits, but its confirmation is lost.\n🔍 Thursday: an auditor asks why.\n⚠️ Friday: a cheaper model ships, with no code change.\n\nFive failures. Better reasoning fixes none of them. They all live in the system around the model.\n\n📘 That week opens my book, Building an Enterprise General Intelligence Platform. Its whole argument fits in three sentences:\n\n👉 The model proposes.\n👉 The system decides.\n👉 The evidence proves.\n\n📈 Since it came out in October, the book has been downloaded more than 170 times, and many readers have asked me the same question: is there a platform that works the way the book describes?\n\n🛠️ This is my answer: CALIBER, the book's open-source reference platform for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author → test → evaluate → review → apply → roll back.\n\nIn the new article:\n🔹 How each day of that week became an executable test\n🔹 What works today, and what does not yet (it is an alpha, and the Beta gate says \"hold\")\n🔹 How it compares with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, including where they are ahead\n🔹 The roadmap, release by release, from the alpha to the whole book\n🔹 Why autonomy is a dial, set per use case, with a person as the owner at every level\n\n📥 Free book (PDF): https://doi.org/10.5281/zenodo.23395148\n💻 CALIBER (Apache 2.0): https://github.com/rrahimi-uci/caliber-suite\n📝 Full article: first comment 👇\n\n💬 Which day of that week is your team living in right now?\n\n#AIAgents #AIGovernance #EnterpriseAI #MLOps #OpenSource", "media": ["video/caliber-book-teaser.mp4", "video/caliber-book-teaser.srt", "video/caliber-book-teaser-captioned.mp4"]}, {"label": "First comment, posted right after the launch post", "text": "Article: <paste the article's LinkedIn URL once it is published>\nCALIBER (Apache 2.0, alpha): https://github.com/rrahimi-uci/caliber-suite\n12-minute overview video: https://rrahimi-uci.github.io/caliber-suite/overview-video.html\nThe book (free PDF on Zenodo): https://doi.org/10.5281/zenodo.23395148\nThe book's source and companion code: https://github.com/rrahimi-uci/building-enterprise-general-intelligence", "media": []}, {"label": "Short version", "text": "The model proposes. The system decides. The evidence proves.\n\nThose three sentences are my book on governed enterprise AI. Since October it has been downloaded more than 170 times, and many readers have asked whether there is a platform that works the way it describes.\n\nA book can only argue, so I am building the software that has to prove it: CALIBER, the book's open-source reference platform for AI agents.\n\nNew article: how the book's five failure modes became executable tests, what the alpha does today, what it does not do yet, and why I think autonomy is a dial and not a switch.\n\nDownload the book, free PDF: https://doi.org/10.5281/zenodo.23395148\nRun CALIBER, Apache 2.0: https://github.com/rrahimi-uci/caliber-suite\nThe article is in the first comment.\n\n#AIAgents #AIGovernance #OpenSource", "media": ["images/01-cover.png"]}, {"label": "The week", "text": "Five ways an agent fails in production, and none of them is intelligence.\n\nDurability. Trust boundaries. Transactional effects. Evidence. Release control.\n\nA better model fixes none of the five. The system around the model has to.\n\nWhich one has bitten your team?", "media": ["images/02-one-week-five-failures.png"]}, {"label": "The week in code", "text": "\"Our platform handles failures\" is a sentence. A test that kills the worker mid-send is evidence.\n\nIn CALIBER, each failure from the book's first chapter became a scenario test. The tests measure what the downstream system saw, never what the platform logged, because a platform that lies about what it did must not be able to pass.", "media": ["images/04-the-week-in-code.png"]}, {"label": "The autonomy ladder", "text": "\"When will agents run this on their own?\" is the wrong question.\n\nAutonomy is a property of one use case, and it is earned. The roles stay fixed: editor, reviewer, approver, owner. What changes is who sits in each chair.\n\nThree rules:\n1. The owner is always a person.\n2. No one approves their own work, human or agent.\n3. Humans promote. The system demotes.\n\nThis is CALIBER's design for it. It is planned, and not built yet.", "media": ["images/05-autonomy-ladder.png"]}, {"label": "How it compares", "text": "LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms all trace and evaluate AI agents well. So why build CALIBER?\n\nBecause measuring a change is not the same as governing it. In CALIBER, evaluation evidence, a person's review, an audited apply and a rollback are the built-in path, for tools, skills, workflows and knowledge bases as well as prompts. It is all Apache 2.0, and it runs on your infrastructure.\n\nWhere they are ahead, and they are: maturity, polish, integrations and managed hosting. CALIBER is a young alpha.\n\nThe full comparison, with sources and CALIBER's weaknesses, is linked in the first comment.", "media": ["images/07-how-it-compares.png"]}, {"label": "The roadmap", "text": "Alpha → Preview 1 → Preview 2 → Preview 3 → Beta → Pilot → MVP.\n\nEach release has a written goal and an exit test, and none has a date. Pinned admission. One approved external action. Proof and replay. One supported workflow. Someone else runs it. Then the whole book.\n\nA missed gate moves the release, not the criteria.", "media": ["images/06-road-ahead.png"]}];
+const FILE_MODE = location.protocol === 'file:';
+if (FILE_MODE) document.body.classList.add('file-mode');
+
+const toast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600); };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const base = (p) => p.split('/').pop();
+
+// A download button. Over HTTP the browser saves the file; from file:// Chrome ignores "download", so open it instead.
+function dl(href, label, name) {
+  const a = document.createElement('a');
+  a.className = 'btn small ghost'; a.href = href; a.textContent = label;
+  if (FILE_MODE) a.target = '_blank'; else a.download = name || base(href);
+  return a;
+}
+
+// ---- Media: number every image and video in the body; the cover is separate. ----
+const media = [];
+document.querySelectorAll('#article img, #article video').forEach((el) => {
+  if (el.tagName === 'IMG') {
+    const src = el.getAttribute('src');
+    const item = { el, kind: 'Image', alt: el.getAttribute('alt') || '', files: [{ href: src, label: 'Download', name: base(src) }] };
+    if (src === 'images/01-cover.png') { item.cover = true; item.kind = 'Cover image'; }
+    media.push(item);
+  } else {
+    const shown = (el.querySelector('source') || el).getAttribute('src');
+    const upload = shown.replace('-captioned.mp4', '.mp4');
+    // The overview's file is called caliber.mp4 in the repository; save it under a name that says what it is.
+    const stem = base(upload) === 'caliber.mp4' ? 'caliber-overview' : base(upload).replace(/\.mp4$/, '');
+    const files = [
+      { href: upload, label: 'Video', name: stem + '.mp4' },
+      { href: upload.replace(/\.mp4$/, '.srt'), label: 'Captions (.srt)', name: stem + '.srt' },
+    ];
+    if (shown !== upload) files.push({ href: shown, label: 'Captions burned in', name: stem + '-captioned.mp4', extra: true });
+    if (el.getAttribute('poster')) files.push({ href: el.getAttribute('poster'), label: 'Thumbnail', name: stem + '-thumbnail.jpg', extra: true });
+    media.push({ el, kind: 'Video', alt: '', files });
+  }
+});
+const body = media.filter((m) => !m.cover);
+body.forEach((m, i) => { m.n = i + 1; });
+const TOTAL = body.length;
+const label = (m) => m.cover ? 'COVER' : 'MEDIA ' + m.n + ' OF ' + TOTAL;
+const insertLine = (m) => {
+  const f = m.files;
+  if (m.kind === 'Video') return label(m) + ' · VIDEO · ' + f[0].name + ' · captions ' + f[1].name +
+    (f.find((x) => x.label === 'Thumbnail') ? ' · thumbnail ' + f.find((x) => x.label === 'Thumbnail').name : '');
+  return label(m) + ' · IMAGE · ' + f[0].name + (m.alt ? ' · alt text: ' + m.alt : '');
+};
+
+// Under each picture: its number and its downloads.
+media.forEach((m) => {
+  const tag = document.createElement('div');
+  tag.className = 'media-tag';
+  tag.innerHTML = '<span class="badge">' + (m.cover ? 'Cover' : m.n + ' / ' + TOTAL) + '</span>' +
+    '<span class="name">' + esc(m.kind) + ' · ' + esc(m.files[0].name) + (m.cover ? ' · goes in LinkedIn\'s cover field' : '') + '</span>';
+  m.files.forEach((f) => tag.appendChild(dl(f.href, f.label, f.name)));
+  const holder = m.el.closest('p');
+  (holder && holder.textContent.trim() === '' ? holder : m.el).after(tag);
+});
+
+// The same list in one place, with "Download all".
+const list = document.getElementById('media-list');
+media.forEach((m) => {
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="badge">' + (m.cover ? 'Cover' : m.n + ' / ' + TOTAL) + '</span>' +
+    '<span class="what"><b>' + esc(m.files[0].name) + '</b><small>' + esc(m.kind + (m.alt ? ' · ' + m.alt : '')) + '</small></span>';
+  m.files.forEach((f) => li.appendChild(dl(f.href, f.label, f.name)));
+  list.appendChild(li);
+});
+document.getElementById('download-all').addEventListener('click', async () => {
+  if (FILE_MODE) { toast('Downloads need the local server: see the note at the top'); return; }
+  const files = media.flatMap((m) => m.files.filter((f) => !f.extra));
+  toast('Downloading ' + files.length + ' files. If Chrome asks, allow multiple downloads.');
+  for (const f of files) { dl(f.href, '', f.name).click(); await new Promise((r) => setTimeout(r, 350)); }
+});
+
+// ---- Copy ----
+function articleForLinkedIn() {
+  const copy = document.getElementById('article').cloneNode(true);
+  copy.querySelectorAll('.media-tag').forEach((e) => e.remove());
+  const els = [...copy.querySelectorAll('img, video')];
+  els.forEach((el, i) => {
+    const m = media[i];
+    const holder = el.closest('p');
+    const target = holder && holder.textContent.trim() === '' ? holder : el;
+    if (m.cover) { target.remove(); return; }
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>▶ ' + esc(insertLine(m)) + '</strong>';
+    target.replaceWith(p);
+  });
+  return copy;
+}
+
+async function copyRich(htmlText, plainText) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([htmlText], { type: 'text/html' }),
+      'text/plain': new Blob([plainText], { type: 'text/plain' }),
+    })]);
+    return true;
+  } catch (e) {
+    // Browsers without the async clipboard API: select a hidden copy and use the browser's own copy.
+    const box = document.createElement('div');
+    box.contentEditable = 'true'; box.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    box.innerHTML = htmlText; document.body.appendChild(box);
+    const range = document.createRange(); range.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const ok = document.execCommand('copy'); sel.removeAllRanges(); box.remove();
+    return ok;
+  }
+}
+
+async function copyPlain(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px;';
+    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+  }
+}
+
+function mark(btn, ok, msg) {
+  toast(ok ? msg : 'Copy failed: select the text and copy it by hand');
+  if (!ok) return;
+  const text = btn.textContent; btn.classList.add('done'); btn.textContent = 'Copied ✓';
+  setTimeout(() => { btn.classList.remove('done'); btn.textContent = text; }, 1800);
+}
+
+document.getElementById('copy-title').addEventListener('click', async (e) =>
+  mark(e.currentTarget, await copyPlain(document.getElementById('title').textContent.trim()), 'Title copied: paste it into the headline'));
+document.getElementById('copy-serve').addEventListener('click', async (e) =>
+  mark(e.currentTarget, await copyPlain('python3 linkedIn-article/src/serve.py'), 'Command copied: run it in Terminal from the repository folder'));
+document.getElementById('copy-article').addEventListener('click', async (e) => {
+  const a = articleForLinkedIn();
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0;width:700px;';
+  box.appendChild(a); document.body.appendChild(box); const plain = a.innerText; box.remove();
+  mark(e.currentTarget, await copyRich(a.innerHTML, plain),
+    'Article copied: paste it into the body, then add media 1 to ' + TOTAL + ' at their lines');
+});
+
+// ---- Feed posts ----
+document.querySelectorAll('[data-post]').forEach((btn) => btn.addEventListener('click', async () =>
+  mark(btn, await copyPlain(POSTS[btn.dataset.post].text), 'Post copied: paste it into a new LinkedIn post')));
+document.querySelectorAll('[data-count]').forEach((el) => {
+  const n = [...POSTS[el.dataset.count].text].length;
+  el.textContent = n.toLocaleString() + ' / 3,000 characters';
+  if (n > 3000) el.classList.add('over');
+});
+document.querySelectorAll('[data-attach]').forEach((el) => {
+  const files = JSON.parse(el.dataset.attach);
+  if (!files.length) { el.textContent = '· Text only'; return; }
+  el.textContent = '· Attach:';
+  [...files].reverse().forEach((href) => el.after(dl(href, base(href))));
+});
+</script>
+</body>
+</html>
