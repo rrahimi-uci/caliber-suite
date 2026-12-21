@@ -12,7 +12,7 @@ Nothing here is published. Publishing is a manual step, described below.
 | File | What it is |
 | --- | --- |
 | [article.md](article.md) | The article, about 2,400 words. The source of truth for the text. |
-| [article.html](article.html) | The same article as a web page, with both videos playable in place. Open it in a browser to read it as it will look, and to copy formatted text into LinkedIn. |
+| [article.html](article.html) | The publishing page. Open it in a browser: it shows the article with both videos in place, and has buttons that copy the title, the article body and each feed post, ready to paste into LinkedIn. Built from `article.md` and `post.md`. |
 | [post.md](post.md) | The feed posts: a launch post for the teaser video, a short version, five follow-ups, and the first comment with the links. |
 | [claims.md](claims.md) | Each factual statement and the file that backs it, plus the claims left out on purpose. |
 | [images/](images/) | Cover, six drawn figures, the book cover, and stills from the overview video. |
@@ -69,21 +69,28 @@ repository. Its captions track loads in Safari, or over HTTP; Chrome does not lo
 
 ## How to publish
 
-LinkedIn's article editor takes headings, bold, quotes, lists, links and images. It does not take Markdown or
-tables, which is why the tables in this article are images.
+LinkedIn's article editor takes headings, bold, quotes, lists, links, images and video. It does not take Markdown
+or tables, which is why the tables in this article are images. Open [article.html](article.html) in a browser and
+work from its toolbar.
+
+**The article**
 
 1. On LinkedIn, choose **Write article**.
-2. Upload `images/01-cover.png` as the cover. Paste the title: `A book made the argument. CALIBER has to prove it.`
-3. Open [article.html](article.html) in a browser. Select from the italic line under the title to the end, copy,
-   and paste into the editor. Headings, bold text, the quote, the lists and the links carry over.
-4. Images and videos do not carry over. Add each one at its place with the editor's **Media** button, which takes
-   images and video files from your computer, in the order of the tables above. `article.html` shows where each one
-   sits.
-5. Optionally, use the teaser as a cover video instead of `01-cover.png`: the cover's upload dialog takes a video,
-   with captions and a thumbnail.
-6. Preview on desktop and on a phone, then publish.
-7. Post the launch post from [post.md](post.md) with the teaser video uploaded as a file, and add the first comment
-   with the links, including the new article's URL.
+2. Upload the cover: the toolbar's **Cover image** button opens `images/01-cover.png`. Or use the teaser as a cover
+   video: the cover's upload dialog takes a video, with captions and a thumbnail.
+3. **Copy title**, and paste it into the headline.
+4. **Copy article**, click into the body, and paste. Headings, bold text, the quote, the lists and the links carry
+   over.
+5. The paste has a bold **INSERT** line wherever an image or a video goes, naming the file and its alt text. Put the
+   cursor on each one, add that file with the editor's **Media** button, then delete the line. There are 14.
+6. Preview on desktop and on a phone, then publish, and copy the article's URL.
+
+**The feed posts** (the "Feed posts" section at the bottom of the page)
+
+7. **Copy post** on the launch post, paste it into a new LinkedIn post, attach `video/caliber-book-teaser.mp4`
+   with its `.srt` captions, and post it.
+8. **Copy post** on the first comment, replace its first line with the article's URL, and post it as a comment.
+9. The five follow-ups are for the days after. Each one names the image to attach and shows its character count.
 
 ## Before you publish
 
@@ -107,10 +114,8 @@ needs network access for the web fonts and the voice.
 overview-video/.venv/bin/python linkedIn-article/images/src/render_figures.py            # all
 overview-video/.venv/bin/python linkedIn-article/images/src/render_figures.py ladder road  # some
 
-# article.html, from article.md (needs pandoc)
-pandoc linkedIn-article/article.md -f gfm -t html5 -s \
-  --metadata pagetitle="A book made the argument. CALIBER has to prove it." \
-  -H linkedIn-article/src/preview-style.html -o linkedIn-article/article.html
+# article.html, from article.md and post.md (needs pandoc). Run it after editing either file.
+python3 linkedIn-article/src/build_html.py
 
 # The teaser (needs ffmpeg with libass)
 overview-video/.venv/bin/python linkedIn-article/video/render_teaser.py --timeline     # timings and cue checks

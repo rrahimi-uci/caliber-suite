@@ -129,6 +129,8 @@ A missed gate moves the release, not the criteria.
 
 ## Notes
 
+- [article.html](article.html) shows each post with a copy button and a character count. After editing this
+  file, rebuild it with `python3 linkedIn-article/src/build_html.py`.
 - Every statement in these posts is in the article, and [claims.md](claims.md) lists the evidence for each.
 - Do not claim more than the article does. In particular: CALIBER does not repair workflows by itself, the
   autonomy levels are not implemented, and the Beta is not released.
