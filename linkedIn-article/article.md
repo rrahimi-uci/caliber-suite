@@ -167,6 +167,6 @@ I am not putting dates on it. Each release is a gate that passes on evidence, an
 - **Run CALIBER.** Clone the repository, add a model key, run `./start.sh`: https://github.com/rrahimi-uci/caliber-suite
 - **Watch the overview.** Twelve minutes, real footage: https://rrahimi-uci.github.io/caliber-suite/overview-video.html
 - **Compare it yourself.** The competitive analysis, with sources: https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md
-- **Read the book.** Free to read: https://github.com/rrahimi-uci/building-enterprise-general-intelligence
+- **Read the book.** Free PDF on Zenodo: https://doi.org/10.5281/zenodo.23395148. Its source and companion code: https://github.com/rrahimi-uci/building-enterprise-general-intelligence
 
 If you build agents where mistakes have consequences, I would like to know where this breaks for you. Open an issue, or tell me in the comments which day of that week your team is living in right now.

@@ -26,7 +26,9 @@ The model proposes.
 The system decides.
 The evidence proves.
 
-A book can only argue. So I am building the software that has to prove it: CALIBER, an open-source control plane for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author, test, evaluate, review, apply, roll back.
+Since the book came out in October, it has been downloaded more than 170 times, and many readers have asked me the same question: is there a platform that works the way the book describes?
+
+This is my answer. A book can only argue, so I am building the software that has to prove it: CALIBER, the book's open-source reference platform for AI agents. It runs beside MLflow and governs what an agent is made of (prompts, tools, skills, workflows and knowledge bases) through one loop: author, test, evaluate, review, apply, roll back.
 
 I wrote up how the two connect:
 
@@ -36,7 +38,9 @@ I wrote up how the two connect:
 → the roadmap, release by release, from the alpha to the whole book
 → where it is going: autonomy as a dial, set per use case, with a person as the owner at every level
 
-The article, the code and the book are linked in the first comment. The code is Apache 2.0 and the book is free to read.
+Download the book, free PDF: https://doi.org/10.5281/zenodo.23395148
+Run CALIBER, Apache 2.0: https://github.com/rrahimi-uci/caliber-suite
+The full article is in the first comment.
 
 Which day of that week is your team living in right now?
 
@@ -49,7 +53,8 @@ First comment, posted right after:
 Article: <paste the article's LinkedIn URL once it is published>
 CALIBER (Apache 2.0, alpha): https://github.com/rrahimi-uci/caliber-suite
 12-minute overview video: https://rrahimi-uci.github.io/caliber-suite/overview-video.html
-The book (free to read): https://github.com/rrahimi-uci/building-enterprise-general-intelligence
+The book (free PDF on Zenodo): https://doi.org/10.5281/zenodo.23395148
+The book's source and companion code: https://github.com/rrahimi-uci/building-enterprise-general-intelligence
 ```
 
 ## 2. Short version (with `images/01-cover.png`)
@@ -57,11 +62,15 @@ The book (free to read): https://github.com/rrahimi-uci/building-enterprise-gene
 ```text
 The model proposes. The system decides. The evidence proves.
 
-Those three sentences are my book on governed enterprise AI. A book can only argue, so I am also building the software that has to prove it: CALIBER, an open-source control plane for AI agents.
+Those three sentences are my book on governed enterprise AI. Since October it has been downloaded more than 170 times, and many readers have asked whether there is a platform that works the way it describes.
+
+A book can only argue, so I am building the software that has to prove it: CALIBER, the book's open-source reference platform for AI agents.
 
 New article: how the book's five failure modes became executable tests, what the alpha does today, what it does not do yet, and why I think autonomy is a dial and not a switch.
 
-Links in the first comment.
+Download the book, free PDF: https://doi.org/10.5281/zenodo.23395148
+Run CALIBER, Apache 2.0: https://github.com/rrahimi-uci/caliber-suite
+The article is in the first comment.
 
 #AIAgents #AIGovernance #OpenSource
 ```
@@ -132,6 +141,11 @@ A missed gate moves the release, not the criteria.
 - [article.html](article.html) shows each post with a copy button and a character count. After editing this
   file, rebuild it with `python3 linkedIn-article/src/build_html.py`.
 - Every statement in these posts is in the article, and [claims.md](claims.md) lists the evidence for each.
+- The launch post and the short version carry the book and CALIBER links in the post itself, as asked. LinkedIn
+  tends to show posts with outside links to fewer people; if reach matters more than convenience, move those two
+  lines to the first comment, which already has them.
+- "Downloaded more than 170 times" is Zenodo's count; "many readers have asked" is the author's statement. See
+  claims.md.
 - Do not claim more than the article does. In particular: CALIBER does not repair workflows by itself, the
   autonomy levels are not implemented, and the Beta is not released.
 - LinkedIn limits a post to 3,000 characters. The launch post is about 1,700.

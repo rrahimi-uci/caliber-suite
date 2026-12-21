@@ -114,6 +114,15 @@ so re-read the relevant section before publishing.
 | CALIBER: Apache 2.0, no per-token platform fee; tools, skills, workflows and knowledge bases governed; graph retrieval built in; promotion rules differ by asset type | Section 7, strengths 3, 5, 7 and 8; section 4 CALIBER row |
 | Where they are ahead: maturity, polish, integrations, managed hosting, compliance certifications; MLflow is adding parts of the loop | Section 8, weaknesses 1, 2, 5 and 9; section 6C, "They win" |
 
+## The book's readers (feed posts)
+
+| Claim | Evidence |
+| --- | --- |
+| The book "came out in October" and "has been downloaded more than 170 times" | Zenodo record [23395149](https://doi.org/10.5281/zenodo.23395148), v1.0.0, published 2026-10-15. Its public statistics on 2026-12-21: 179 downloads (139 unique), 109 views (82 unique). Zenodo counts downloads, not readers |
+| "Many readers have asked" whether a platform works the way the book describes | The author's statement |
+| The book link | The concept DOI `10.5281/zenodo.23395148`, which always resolves to the newest version; the record page has the PDF |
+| The source and companion code link | The book's GitHub repository |
+
 ## Claims deliberately not made
 
 - That CALIBER is production-ready, or a Beta. It is an alpha.
