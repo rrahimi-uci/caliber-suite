@@ -31,6 +31,7 @@ on:
       # Each entry below is verified to be read by no test and no build step:
       #   overview-video/**  not referenced anywhere under caliber/tests/
       #   paper/**  publication artifacts and source, not part of product/runtime CI
+      #   linkedIn-article/**  article text, figures and a teaser video; no test or build reads it
       #
       # Deliberately NOT ignored, because they ARE test or build inputs:
       #   docs/**            UI prebuild regenerates docs-site from these sources
@@ -42,6 +43,7 @@ on:
       #                      a CI change must always be exercised by CI
       - "overview-video/**"
       - "paper/**"
+      - "linkedIn-article/**"
   pull_request:
     branches: [main]
     paths-ignore: *non-ci-paths
