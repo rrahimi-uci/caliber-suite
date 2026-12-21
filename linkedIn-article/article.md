@@ -1,4 +1,4 @@
-# A book made the argument. CALIBER has to prove it.
+# A book made the argument. CALIBER, its open-source reference platform, has to prove it.
 
 *How my book on governed enterprise AI connects to CALIBER, the open-source control plane for AI agents: what it does today, how it compares, what it does not do yet, and where it is going.*
 

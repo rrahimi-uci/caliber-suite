@@ -1,7 +1,7 @@
 # LinkedIn article: the book and CALIBER
 
-Everything needed to publish one LinkedIn article and the posts around it: **"A book made the argument. CALIBER has
-to prove it."** It connects *Building an Enterprise General Intelligence Platform* to CALIBER, shows what CALIBER
+Everything needed to publish one LinkedIn article and the posts around it: **"A book made the argument. CALIBER, its
+open-source reference platform, has to prove it."** It connects *Building an Enterprise General Intelligence Platform* to CALIBER, shows what CALIBER
 does today, compares it with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, says what it does not do
 yet, and lays out the roadmap release by release.
 
