@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%%TITLE%%</title>
+<!-- Template for article.html. build_html.py fills the %%…%% markers; edit this file, not article.html. -->
+<style>
+  body { margin: 0; color: #1d2226; background: #f3f2ef; font: 20px/1.6 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .bar { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid #ddd; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+  .bar-in { max-width: 980px; margin: 0 auto; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 15px; line-height: 1.4; }
+  .bar-in .steps { flex: 1 1 360px; color: #555; }
+  .notice { display: none; max-width: 980px; margin: 0 auto; padding: 0 20px 12px; font-size: 14px; line-height: 1.5; color: #7a4b00; }
+  .notice code { background: #fff4d6; }
+  .file-mode .notice { display: block; }
+  button, .btn { font: 600 15px -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; padding: 8px 16px; border-radius: 999px; border: 1px solid #0a66c2; background: #0a66c2; color: #fff; cursor: pointer; text-decoration: none; white-space: nowrap; display: inline-block; line-height: 1.2; }
+  button.ghost, .btn.ghost { background: #fff; color: #0a66c2; }
+  .btn.small, button.small { font-size: 13px; padding: 5px 12px; }
+  button.done { background: #057642; border-color: #057642; color: #fff; }
+  .sheet { scroll-margin-top: 110px; max-width: 744px; margin: 28px auto; padding: 40px 48px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+  h1 { font-size: 42px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 30px; line-height: 1.25; margin: 48px 0 12px; }
+  .sheet > h2:first-child { margin-top: 0; }
+  .sheet > p.lead { font-size: 17px; color: #555; }
+  img, video { display: block; width: 100%; height: auto; margin: 24px auto 0; border-radius: 6px; background: #000; }
+  blockquote { margin: 28px 0; padding: 4px 24px; border-left: 4px solid #6d5efc; font-size: 24px; }
+  a { color: #0a66c2; overflow-wrap: anywhere; }
+  code { font: 0.9em ui-monospace, Menlo, Consolas, monospace; background: #f3f2ef; padding: 1px 5px; border-radius: 4px; }
+  .media-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 28px; padding: 10px 12px; border: 1px dashed #b9b4f5; border-radius: 8px; background: #f7f6ff; font-size: 14px; line-height: 1.4; }
+  .badge { font-weight: 800; color: #fff; background: #6d5efc; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .media-tag .name { font: 13px ui-monospace, Menlo, Consolas, monospace; color: #333; flex: 1 1 200px; }
+  .media-list { list-style: none; padding: 0; margin: 20px 0 0; }
+  .media-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid #eee; font-size: 15px; line-height: 1.4; }
+  .media-list .what { flex: 1 1 260px; }
+  .media-list .what small { display: block; color: #666; font-size: 13px; }
+  .post { margin: 24px 0; border: 1px solid #ddd; border-radius: 10px; overflow: hidden; }
+  .post-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: #f8f8f6; font-size: 17px; }
+  .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px 0; font-size: 14px; color: #666; }
+  .post-meta .over { color: #b42318; font-weight: 700; }
+  .post pre { margin: 0; padding: 12px 16px 16px; white-space: pre-wrap; font: 16px/1.5 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); max-width: 90vw; background: #1d2226; color: #fff; padding: 10px 18px; border-radius: 8px; font-size: 15px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="bar-in">
+    <span class="steps"><b>LinkedIn → Write article.</b> Copy the title into the headline and the article into the body.
+    Each <b>MEDIA n OF 14</b> line in the paste is a spot for the file with the same number below: add it with the
+    <b>Media</b> button, then delete the line.</span>
+    <button type="button" id="copy-title">Copy title</button>
+    <button type="button" id="copy-article">Copy article</button>
+    <a class="btn ghost" href="#media">Media ↓</a>
+    <a class="btn ghost" href="#feed-posts">Feed posts ↓</a>
+  </div>
+  <div class="notice">This page is open as a local file, so Chrome will not download from it (the buttons open the file
+  instead). For one-click downloads, run <code>python3 linkedIn-article/src/serve.py</code> from the repository and use the page it opens.
+  <button type="button" class="small ghost" id="copy-serve">Copy command</button></div>
+</div>
+
+<div class="sheet">
+<h1 id="title">%%TITLE%%</h1>
+<div id="article">
+%%BODY%%
+</div>
+</div>
+
+<div class="sheet" id="media">
+<h2>Media to upload</h2>
+<p class="lead">The cover, then each image and video in the order the article uses them. The numbers match the
+<b>MEDIA n OF 14</b> lines in the copied article. LinkedIn takes images and video files through the editor's
+<b>Media</b> button. Upload each video with its captions file.</p>
+<button type="button" id="download-all">Download all</button>
+<ul class="media-list" id="media-list"></ul>
+</div>
+
+<div class="sheet" id="feed-posts">
+<h2>Feed posts</h2>
+<p class="lead">Feed posts are plain text: LinkedIn keeps the line breaks and drops other formatting. Post the launch
+post with the teaser video, then the first comment with the links. The follow-ups are for the days after, one image
+each.</p>
+%%POSTS%%
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const POSTS = %%POSTS_JSON%%;
+const FILE_MODE = location.protocol === 'file:';
+if (FILE_MODE) document.body.classList.add('file-mode');
+
+const toast = (msg) => { const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 2600); };
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+const base = (p) => p.split('/').pop();
+
+// A download button. Over HTTP the browser saves the file; from file:// Chrome ignores "download", so open it instead.
+function dl(href, label, name) {
+  const a = document.createElement('a');
+  a.className = 'btn small ghost'; a.href = href; a.textContent = label;
+  if (FILE_MODE) a.target = '_blank'; else a.download = name || base(href);
+  return a;
+}
+
+// ---- Media: number every image and video in the body; the cover is separate. ----
+const media = [];
+document.querySelectorAll('#article img, #article video').forEach((el) => {
+  if (el.tagName === 'IMG') {
+    const src = el.getAttribute('src');
+    const item = { el, kind: 'Image', alt: el.getAttribute('alt') || '', files: [{ href: src, label: 'Download', name: base(src) }] };
+    if (src === 'images/01-cover.png') { item.cover = true; item.kind = 'Cover image'; }
+    media.push(item);
+  } else {
+    const shown = (el.querySelector('source') || el).getAttribute('src');
+    const upload = shown.replace('-captioned.mp4', '.mp4');
+    // The overview's file is called caliber.mp4 in the repository; save it under a name that says what it is.
+    const stem = base(upload) === 'caliber.mp4' ? 'caliber-overview' : base(upload).replace(/\.mp4$/, '');
+    const files = [
+      { href: upload, label: 'Video', name: stem + '.mp4' },
+      { href: upload.replace(/\.mp4$/, '.srt'), label: 'Captions (.srt)', name: stem + '.srt' },
+    ];
+    if (shown !== upload) files.push({ href: shown, label: 'Captions burned in', name: stem + '-captioned.mp4', extra: true });
+    if (el.getAttribute('poster')) files.push({ href: el.getAttribute('poster'), label: 'Thumbnail', name: stem + '-thumbnail.jpg', extra: true });
+    media.push({ el, kind: 'Video', alt: '', files });
+  }
+});
+const body = media.filter((m) => !m.cover);
+body.forEach((m, i) => { m.n = i + 1; });
+const TOTAL = body.length;
+const label = (m) => m.cover ? 'COVER' : 'MEDIA ' + m.n + ' OF ' + TOTAL;
+const insertLine = (m) => {
+  const f = m.files;
+  if (m.kind === 'Video') return label(m) + ' · VIDEO · ' + f[0].name + ' · captions ' + f[1].name +
+    (f.find((x) => x.label === 'Thumbnail') ? ' · thumbnail ' + f.find((x) => x.label === 'Thumbnail').name : '');
+  return label(m) + ' · IMAGE · ' + f[0].name + (m.alt ? ' · alt text: ' + m.alt : '');
+};
+
+// Under each picture: its number and its downloads.
+media.forEach((m) => {
+  const tag = document.createElement('div');
+  tag.className = 'media-tag';
+  tag.innerHTML = '<span class="badge">' + (m.cover ? 'Cover' : m.n + ' / ' + TOTAL) + '</span>' +
+    '<span class="name">' + esc(m.kind) + ' · ' + esc(m.files[0].name) + (m.cover ? ' · goes in LinkedIn\'s cover field' : '') + '</span>';
+  m.files.forEach((f) => tag.appendChild(dl(f.href, f.label, f.name)));
+  const holder = m.el.closest('p');
+  (holder && holder.textContent.trim() === '' ? holder : m.el).after(tag);
+});
+
+// The same list in one place, with "Download all".
+const list = document.getElementById('media-list');
+media.forEach((m) => {
+  const li = document.createElement('li');
+  li.innerHTML = '<span class="badge">' + (m.cover ? 'Cover' : m.n + ' / ' + TOTAL) + '</span>' +
+    '<span class="what"><b>' + esc(m.files[0].name) + '</b><small>' + esc(m.kind + (m.alt ? ' · ' + m.alt : '')) + '</small></span>';
+  m.files.forEach((f) => li.appendChild(dl(f.href, f.label, f.name)));
+  list.appendChild(li);
+});
+document.getElementById('download-all').addEventListener('click', async () => {
+  if (FILE_MODE) { toast('Downloads need the local server: see the note at the top'); return; }
+  const files = media.flatMap((m) => m.files.filter((f) => !f.extra));
+  toast('Downloading ' + files.length + ' files. If Chrome asks, allow multiple downloads.');
+  for (const f of files) { dl(f.href, '', f.name).click(); await new Promise((r) => setTimeout(r, 350)); }
+});
+
+// ---- Copy ----
+function articleForLinkedIn() {
+  const copy = document.getElementById('article').cloneNode(true);
+  copy.querySelectorAll('.media-tag').forEach((e) => e.remove());
+  const els = [...copy.querySelectorAll('img, video')];
+  els.forEach((el, i) => {
+    const m = media[i];
+    const holder = el.closest('p');
+    const target = holder && holder.textContent.trim() === '' ? holder : el;
+    if (m.cover) { target.remove(); return; }
+    const p = document.createElement('p');
+    p.innerHTML = '<strong>▶ ' + esc(insertLine(m)) + '</strong>';
+    target.replaceWith(p);
+  });
+  return copy;
+}
+
+async function copyRich(htmlText, plainText) {
+  try {
+    await navigator.clipboard.write([new ClipboardItem({
+      'text/html': new Blob([htmlText], { type: 'text/html' }),
+      'text/plain': new Blob([plainText], { type: 'text/plain' }),
+    })]);
+    return true;
+  } catch (e) {
+    // Browsers without the async clipboard API: select a hidden copy and use the browser's own copy.
+    const box = document.createElement('div');
+    box.contentEditable = 'true'; box.style.cssText = 'position:fixed;left:-9999px;top:0;';
+    box.innerHTML = htmlText; document.body.appendChild(box);
+    const range = document.createRange(); range.selectNodeContents(box);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const ok = document.execCommand('copy'); sel.removeAllRanges(); box.remove();
+    return ok;
+  }
+}
+
+async function copyPlain(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;left:-9999px;';
+    document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
+  }
+}
+
+function mark(btn, ok, msg) {
+  toast(ok ? msg : 'Copy failed: select the text and copy it by hand');
+  if (!ok) return;
+  const text = btn.textContent; btn.classList.add('done'); btn.textContent = 'Copied ✓';
+  setTimeout(() => { btn.classList.remove('done'); btn.textContent = text; }, 1800);
+}
+
+document.getElementById('copy-title').addEventListener('click', async (e) =>
+  mark(e.currentTarget, await copyPlain(document.getElementById('title').textContent.trim()), 'Title copied: paste it into the headline'));
+document.getElementById('copy-serve').addEventListener('click', async (e) =>
+  mark(e.currentTarget, await copyPlain('python3 linkedIn-article/src/serve.py'), 'Command copied: run it in Terminal from the repository folder'));
+document.getElementById('copy-article').addEventListener('click', async (e) => {
+  const a = articleForLinkedIn();
+  const box = document.createElement('div'); box.style.cssText = 'position:fixed;left:-9999px;top:0;width:700px;';
+  box.appendChild(a); document.body.appendChild(box); const plain = a.innerText; box.remove();
+  mark(e.currentTarget, await copyRich(a.innerHTML, plain),
+    'Article copied: paste it into the body, then add media 1 to ' + TOTAL + ' at their lines');
+});
+
+// ---- Feed posts ----
+document.querySelectorAll('[data-post]').forEach((btn) => btn.addEventListener('click', async () =>
+  mark(btn, await copyPlain(POSTS[btn.dataset.post].text), 'Post copied: paste it into a new LinkedIn post')));
+document.querySelectorAll('[data-count]').forEach((el) => {
+  const n = [...POSTS[el.dataset.count].text].length;
+  el.textContent = n.toLocaleString() + ' / 3,000 characters';
+  if (n > 3000) el.classList.add('over');
+});
+document.querySelectorAll('[data-attach]').forEach((el) => {
+  const files = JSON.parse(el.dataset.attach);
+  if (!files.length) { el.textContent = '· Text only'; return; }
+  el.textContent = '· Attach:';
+  [...files].reverse().forEach((href) => el.after(dl(href, base(href))));
+});
+</script>
+</body>
+</html>

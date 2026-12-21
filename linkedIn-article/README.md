@@ -12,7 +12,8 @@ Nothing here is published. Publishing is a manual step, described below.
 | File | What it is |
 | --- | --- |
 | [article.md](article.md) | The article, about 2,400 words. The source of truth for the text. |
-| [article.html](article.html) | The publishing page. Open it in a browser: it shows the article with both videos in place, and has buttons that copy the title, the article body and each feed post, ready to paste into LinkedIn. Built from `article.md` and `post.md`. |
+| [article.html](article.html) | The publishing page: the article with both videos in place, buttons that copy the title, the article body and each feed post, and a download button for every image, video and captions file. Built from `article.md`, `post.md` and `src/page.html`. |
+| [src/serve.py](src/serve.py) | Opens the publishing page through a local server, which Chrome needs before it will download files from it. |
 | [post.md](post.md) | The feed posts: a launch post for the teaser video, a short version, five follow-ups, and the first comment with the links. |
 | [claims.md](claims.md) | Each factual statement and the file that backs it, plus the claims left out on purpose. |
 | [images/](images/) | Cover, six drawn figures, the book cover, and stills from the overview video. |
@@ -70,27 +71,42 @@ repository. Its captions track loads in Safari, or over HTTP; Chrome does not lo
 ## How to publish
 
 LinkedIn's article editor takes headings, bold, quotes, lists, links, images and video. It does not take Markdown
-or tables, which is why the tables in this article are images. Open [article.html](article.html) in a browser and
-work from its toolbar.
+or tables, which is why the tables in this article are images. Work from the publishing page:
+
+```bash
+python3 linkedIn-article/src/serve.py   # from the repository root; opens the page; Ctrl-C to stop
+```
+
+Opening `article.html` directly also works for reading and copying, but Chrome will not download files from a page
+opened as a file, so the download buttons only open the file there. `serve.py` serves `linkedIn-article/` and
+`overview-video/output/` on 127.0.0.1 and nothing else.
+
+**The media**
+
+1. In **Media to upload**, press **Download all**. That saves the cover, the 14 numbered images and videos, and
+   both videos' captions to your Downloads folder. Thumbnails and the captioned teaser have their own buttons.
 
 **The article**
 
-1. On LinkedIn, choose **Write article**.
-2. Upload the cover: the toolbar's **Cover image** button opens `images/01-cover.png`. Or use the teaser as a cover
-   video: the cover's upload dialog takes a video, with captions and a thumbnail.
-3. **Copy title**, and paste it into the headline.
-4. **Copy article**, click into the body, and paste. Headings, bold text, the quote, the lists and the links carry
+2. On LinkedIn, choose **Write article**.
+3. Upload `01-cover.png` as the cover. Or use the teaser as a cover video: the cover's upload dialog takes a video,
+   with captions and a thumbnail.
+4. **Copy title**, and paste it into the headline.
+5. **Copy article**, click into the body, and paste. Headings, bold text, the quote, the lists and the links carry
    over.
-5. The paste has a bold **INSERT** line wherever an image or a video goes, naming the file and its alt text. Put the
-   cursor on each one, add that file with the editor's **Media** button, then delete the line. There are 14.
-6. Preview on desktop and on a phone, then publish, and copy the article's URL.
+6. The paste has a bold line wherever an image or a video goes, numbered like the downloads, for example
+   `▶ MEDIA 2 OF 14 · IMAGE · 02-one-week-five-failures.png · alt text: …`. For each video it names the captions
+   and thumbnail files too. Click on each line, add the named file with the editor's **Media** button (paste the alt
+   text into the image's alt text), then delete the line.
+7. Preview on desktop and on a phone, then publish, and copy the article's URL.
 
 **The feed posts** (the "Feed posts" section at the bottom of the page)
 
-7. **Copy post** on the launch post, paste it into a new LinkedIn post, attach `video/caliber-book-teaser.mp4`
+8. **Copy post** on the launch post, paste it into a new LinkedIn post, attach `video/caliber-book-teaser.mp4`
    with its `.srt` captions, and post it.
-8. **Copy post** on the first comment, replace its first line with the article's URL, and post it as a comment.
-9. The five follow-ups are for the days after. Each one names the image to attach and shows its character count.
+9. **Copy post** on the first comment, replace its first line with the article's URL, and post it as a comment.
+10. The five follow-ups are for the days after. Each one has download buttons for its image and shows its
+    character count.
 
 ## Before you publish
 
@@ -114,7 +130,7 @@ needs network access for the web fonts and the voice.
 overview-video/.venv/bin/python linkedIn-article/images/src/render_figures.py            # all
 overview-video/.venv/bin/python linkedIn-article/images/src/render_figures.py ladder road  # some
 
-# article.html, from article.md and post.md (needs pandoc). Run it after editing either file.
+# article.html, from article.md, post.md and src/page.html (needs pandoc). serve.py runs this too.
 python3 linkedIn-article/src/build_html.py
 
 # The teaser (needs ffmpeg with libass)
