@@ -1,8 +1,14 @@
 # A book made the argument. CALIBER has to prove it.
 
-*How my book on governed enterprise AI connects to CALIBER, the open-source control plane for AI agents: what it does today, what it does not do yet, and where it is going.*
+*How my book on governed enterprise AI connects to CALIBER, the open-source control plane for AI agents: what it does today, how it compares, what it does not do yet, and where it is going.*
 
 ![The model proposes. The system decides. The evidence proves.](images/01-cover.png)
+
+**▶ The two-minute version.** The whole article as a short video, with captions.
+
+<video controls preload="metadata" playsinline width="100%" poster="video/caliber-book-teaser-poster.jpg">
+<source src="video/caliber-book-teaser-captioned.mp4" type="video/mp4">
+</video>
 
 An agent demo is easy to build. Ten lines of code can read the documents, call the right tools and produce an answer that makes the room lean forward.
 
@@ -52,7 +58,10 @@ It does not replace your agent framework. LangGraph and the OpenAI Agents SDK go
 
 **▶ Watch the 12-minute overview:** https://rrahimi-uci.github.io/caliber-suite/overview-video.html
 
-![CALIBER: the control plane for AI agents](images/video-poster.jpg)
+<video controls preload="metadata" playsinline width="100%" poster="images/video-poster.jpg">
+<source src="../overview-video/output/caliber.mp4" type="video/mp4">
+<track kind="captions" src="../overview-video/output/caliber.vtt" srclang="en" label="English">
+</video>
 
 The video follows one concrete job, a support team's refund workflow, using recordings of the real product. In short:
 
@@ -75,6 +84,23 @@ The video follows one concrete job, a support team's refund workflow, using reco
 ![Aria at full autonomy: drafted, validated, tested, approved, published](images/product-5-aria-autonomy.jpg)
 
 **Automate it.** A typed Python SDK, and a CLI whose exit codes are the interface: 3 means a person has to act, 4 means a quality gate said no.
+
+## How it compares
+
+There are strong tools in this space, and building another one needs a reason. The four CALIBER is most often compared with are LangSmith, Langfuse, Arize Phoenix and the agent platforms of the big clouds: AWS Bedrock AgentCore, Google Vertex AI and Microsoft Foundry.
+
+![Where CALIBER is different, and where it is not](images/07-how-it-compares.png)
+
+Four differences matter.
+
+1. **It governs the change, not only the measurement.** All four trace and evaluate well. The difference is what happens next. In LangSmith, moving a prompt to production is a pointer move with no evaluation gate or approval step, and a gate is something you build in CI. Langfuse can fail CI on a regression and limit who may move the production label, a paid feature, but its own guide says approval for prompt promotion is not built in. Phoenix measures, and can even optimize a prompt, but it does not ship one. On the clouds, gating is a pipeline you assemble yourself. In CALIBER, evaluation evidence, a person's review, an audited apply and a rollback are the built-in path. The exact rules differ by asset type, and the repository documents which apply where.
+2. **It covers what an agent is made of, not only its prompts.** Tools, skills, workflows and knowledge bases go through the same loop, and knowledge bases with hybrid and graph retrieval are built in. LangSmith, Langfuse and Phoenix do not host knowledge. Of the clouds, only AWS offers managed graph retrieval.
+3. **All of it is open source and runs on your infrastructure.** Apache 2.0, with no paid tier holding back governance features and no per-token platform fee. LangSmith is proprietary, and self-hosting it takes an enterprise licence. Phoenix is source-available under the Elastic License 2.0. Langfuse's core is MIT, while protected labels and the audit log are paid. The cloud platforms are managed services.
+4. **It is built against a failure model.** The governed path is tested by killing processes and checking what the downstream system saw, and a book explains every design decision behind it.
+
+**Where they are ahead.** They are mature and widely used, with years in production. Their tracing and evaluation interfaces are more polished, and they integrate with more frameworks. The clouds host the models, scale for you and carry compliance certifications that a self-hosted alpha does not have. If all you need is to trace and evaluate, any of them is lighter than running CALIBER. And MLflow, which CALIBER builds on, is adding parts of this loop itself.
+
+The full comparison, with its sources and an equally direct list of CALIBER's weaknesses, is in the repository: https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md
 
 ## Where the book and the code meet
 
@@ -116,7 +142,21 @@ Three rules make it defensible:
 2. **No one approves their own work**, human or agent. An agent that reviews must differ from the agent that wrote.
 3. **Humans promote. The system demotes.** Moving up a level takes a measured track record and an owner's decision. A tripped metric moves a use case down one level at once.
 
-Every increase in autonomy is paid for with evidence. From there the roadmap follows the rest of the book: credential leases and signed promotion, a governed knowledge hub and memory, agent-to-agent federation, regional cells.
+Every increase in autonomy is paid for with evidence.
+
+## The roadmap: what each release delivers
+
+The autonomy levels come at the end of a release train. CALIBER is at its first stop today. Each later release has a written goal and an exit test, and read in order they close the gap between the alpha and the book:
+
+- **Alpha, 0.1.0a1: shipped in October 2026.** The governed loop for prompts, skills and tools, the Workflow Studio, knowledge bases, Aria, the SDK and CLI, and 21 labs. It installs on a laptop.
+- **Preview 1: pinned admission.** A run starts only with an immutable manifest of the versions, grants and context it may use, so a new release cannot change what a running case is allowed to use. Its engineering work is merged and has passed its acceptance report.
+- **Preview 2: one governed external action.** A protected action, approved in its exact form by a different person, reaches the downstream system once. When the outcome is unknown, nothing is sent again until the system of record answers, even across restarts.
+- **Preview 3: proof.** The outcome is verified against the system of record, history replays without side effects, and a new release candidate has to pass an evaluation gate.
+- **Beta: one supported workflow.** A single governed workflow, documented and installable, across the UI, API, SDK and CLI. Its gate adds an upgrade from the alpha, a restore, a fault matrix, a bounded trial with real model providers and an independent security review.
+- **Pilot: someone else runs it.** Two controlled use cases and a second connector, operated by someone outside the team, with credential leases, signed promotion, protected audit, isolated workers, budgets, restore drills and measured limits.
+- **MVP: the whole book.** The complete single-tenant reference implementation: the autonomy levels, enterprise identity (OIDC and SCIM), regional cells and data residency, a governed knowledge hub, durable memory, agent-to-agent federation, and the book's companion case with a passing test for every row of the traceability table. It closes with an independent security and release review.
+
+Previews 2 and 3 are partly built. The scenario tests above already run on `main`, and their gates are still open. No Preview has been published as a release yet.
 
 ![Each release is a gate, not a date](images/06-road-ahead.png)
 
@@ -126,6 +166,7 @@ I am not putting dates on it. Each release is a gate that passes on evidence, an
 
 - **Run CALIBER.** Clone the repository, add a model key, run `./start.sh`: https://github.com/rrahimi-uci/caliber-suite
 - **Watch the overview.** Twelve minutes, real footage: https://rrahimi-uci.github.io/caliber-suite/overview-video.html
+- **Compare it yourself.** The competitive analysis, with sources: https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md
 - **Read the book.** Free to read: https://github.com/rrahimi-uci/building-enterprise-general-intelligence
 
 If you build agents where mistakes have consequences, I would like to know where this breaks for you. Open an issue, or tell me in the comments which day of that week your team is living in right now.

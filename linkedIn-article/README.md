@@ -2,7 +2,8 @@
 
 Everything needed to publish one LinkedIn article and the posts around it: **"A book made the argument. CALIBER has
 to prove it."** It connects *Building an Enterprise General Intelligence Platform* to CALIBER, shows what CALIBER
-does today, says what it does not do yet, and describes where it is going.
+does today, compares it with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, says what it does not do
+yet, and lays out the roadmap release by release.
 
 Nothing here is published. Publishing is a manual step, described below.
 
@@ -10,11 +11,11 @@ Nothing here is published. Publishing is a manual step, described below.
 
 | File | What it is |
 | --- | --- |
-| [article.md](article.md) | The article, about 1,700 words. The source of truth for the text. |
-| [article.html](article.html) | The same article as a web page. Open it in a browser to copy formatted text into LinkedIn. |
-| [post.md](post.md) | The feed posts: a launch post for the teaser video, a short version, three follow-ups, and the first comment with the links. |
+| [article.md](article.md) | The article, about 2,400 words. The source of truth for the text. |
+| [article.html](article.html) | The same article as a web page, with both videos playable in place. Open it in a browser to read it as it will look, and to copy formatted text into LinkedIn. |
+| [post.md](post.md) | The feed posts: a launch post for the teaser video, a short version, five follow-ups, and the first comment with the links. |
 | [claims.md](claims.md) | Each factual statement and the file that backs it, plus the claims left out on purpose. |
-| [images/](images/) | Cover, five drawn figures, the book cover, and stills from the overview video. |
+| [images/](images/) | Cover, six drawn figures, the book cover, and stills from the overview video. |
 | [video/](video/) | A two-minute teaser video with captions, its script and its scenes. |
 
 ### Images
@@ -26,15 +27,16 @@ All drawn figures are 1920×1080 PNG, sized so the text stays readable in Linked
 | `01-cover.png` | Article cover image. Also the image for the short feed post. |
 | `02-one-week-five-failures.png` | After the five days. |
 | `book-cover.png` | In "The book: three sentences". |
-| `video-poster.jpg` | Under the link to the 12-minute overview. |
+| `video-poster.jpg` | Thumbnail for the 12-minute overview, if you upload it (see Video). |
 | `product-1-build-workflow.jpg` | "Build, run and inspect." |
 | `product-2-diagnose-failure.jpg`, `product-3-compare-versions.jpg` | "Fail, and recover honestly." |
 | `diagram-measure-retrieval.jpg` | "Choose retrieval by measurement." |
 | `product-5-aria-autonomy.jpg` | "Let AI propose changes at a level you choose." |
+| `07-how-it-compares.png` | "How it compares". |
 | `04-the-week-in-code.png` | "The book's failures became executable scenarios." |
 | `03-proposes-decides-proves.png` | End of "Where the book and the code meet". |
 | `05-autonomy-ladder.png` | "Where this is going". |
-| `06-road-ahead.png` | Before the last paragraph of that section. |
+| `06-road-ahead.png` | End of "The roadmap: what each release delivers". |
 | `product-4-cited-answer.jpg`, `product-6-audit-log.jpg`, `diagram-self-healing.jpg`, `diagram-frameworks.jpg` | Not used in the article. Spares for comments and follow-up posts. |
 
 The stills are frames of the published overview video, so they show the real product as recorded.
@@ -52,8 +54,18 @@ The stills are frames of the published overview video, so they show the real pro
 The teaser uses the overview video's pipeline, voice and look. Two of its scenes are recordings of the real product
 (a failed run in the debugger, and Aria at full autonomy with the audit log). The rest is drawn.
 
-The article itself links to the 12-minute overview at
-<https://rrahimi-uci.github.io/caliber-suite/overview-video.html>.
+The article carries two videos, and `article.html` plays both where they go:
+
+1. **The teaser**, under the cover image. Upload `video/caliber-book-teaser.mp4` with its `.srt` captions. If the
+   upload dialog offers no captions field, use `video/caliber-book-teaser-captioned.mp4` instead. The preview plays
+   the captioned cut.
+2. **The 12-minute overview**, under its link in "CALIBER: the argument as running software". Upload
+   `overview-video/output/caliber.mp4` (62 MB) with `overview-video/output/caliber.srt`, and `images/video-poster.jpg`
+   as the thumbnail. The link to <https://rrahimi-uci.github.io/caliber-suite/overview-video.html> stays above it,
+   for readers who want chapters.
+
+The preview reads the overview from `../overview-video/output/`, so it plays only inside a checkout of this
+repository. Its captions track loads in Safari, or over HTTP; Chrome does not load captions from a `file://` page.
 
 ## How to publish
 
@@ -64,11 +76,11 @@ tables, which is why the tables in this article are images.
 2. Upload `images/01-cover.png` as the cover. Paste the title: `A book made the argument. CALIBER has to prove it.`
 3. Open [article.html](article.html) in a browser. Select from the italic line under the title to the end, copy,
    and paste into the editor. Headings, bold text, the quote, the lists and the links carry over.
-4. Images do not carry over. Add each one at its place with the editor's image button, in the order of the table
-   above. `article.html` shows where each one sits.
-5. The overview video: the editor embeds a video from a link only for hosts it recognises, such as YouTube. The
-   overview lives on GitHub Pages, so it stays a link with the poster image under it. To get a player inside the
-   article, upload `overview-video/output/caliber.mp4` to YouTube and paste that link on its own line instead.
+4. Images and videos do not carry over. Add each one at its place with the editor's **Media** button, which takes
+   images and video files from your computer, in the order of the tables above. `article.html` shows where each one
+   sits.
+5. Optionally, use the teaser as a cover video instead of `01-cover.png`: the cover's upload dialog takes a video,
+   with captions and a thumbnail.
 6. Preview on desktop and on a phone, then publish.
 7. Post the launch post from [post.md](post.md) with the teaser video uploaded as a file, and add the first comment
    with the links, including the new article's URL.
@@ -76,7 +88,9 @@ tables, which is why the tables in this article are images.
 ## Before you publish
 
 - [ ] Re-check the rows marked **moves** in [claims.md](claims.md). The article says the Beta gate is on "hold" and
-      that the autonomy levels are not built. If either has changed, change the text and figures 5 and 6.
+      that the autonomy levels are not built. If either has changed, change the text and figures 5 and 6. The
+      comparison is dated December 2026; re-read the competitive analysis's LangSmith, Langfuse and Phoenix sections
+      before publishing.
 - [ ] Watch the teaser once with sound. The voice is synthetic, and it was checked by its captions and timing, not
       by ear.
 - [ ] The article is written in your first person and states your background from the book's preface. Edit anything

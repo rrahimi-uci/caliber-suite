@@ -30,6 +30,7 @@ FIGURES = {
     "week-in-code": "04-the-week-in-code.png",
     "ladder": "05-autonomy-ladder.png",
     "road": "06-road-ahead.png",
+    "compare": "07-how-it-compares.png",
 }
 
 

@@ -1,7 +1,7 @@
 # Claims and their evidence
 
 Every factual statement in [article.md](article.md), the six figures and the feed posts, with where it comes from.
-Checked on 2026-12-21 against `main` at `4a039eaf2a4` and the book at v1.0.0. The teaser video has its own table in
+Checked on 2026-12-21 against `main` and the book at v1.0.0. The teaser video has its own table in
 [video/teaser_script.md](video/teaser_script.md).
 
 Re-check the rows marked **moves** before publishing: they describe status, and status changes.
@@ -65,7 +65,7 @@ Book paths are in the book's repository, `rrahimi-uci/building-enterprise-genera
 | The Beta is not out; its gate needs an independent security review; the latest report says "hold" | Issue #613 is open; [docs/reports/egi/D5-acceptance.md](../docs/reports/egi/D5-acceptance.md): "Decision: HOLD" |
 | Process sandbox, not a container; no SSO or high availability; nothing watches production traces | [README.md](../README.md), known limits; [docs/start/alpha-scope.md](../docs/start/alpha-scope.md) |
 | A scope page that a contract test keeps in step with the code | [docs/start/beta-scope.md](../docs/start/beta-scope.md); [caliber/tests/test_beta_scope_contract.py](../caliber/tests/test_beta_scope_contract.py) |
-| Roadmap figure: Alpha shipped; Previews in progress; Beta gate on hold; Pilot and MVP planned, with the items listed | [docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md](../docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md). The control issues for the Previews, #609 to #612, are open and no Preview has been published |
+| Roadmap section and figure: Alpha shipped; Previews in progress; Beta gate on hold; Pilot and MVP planned, with what each delivers | [docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md](../docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md). The control issues for the Previews, #609 to #612, are open and no Preview has been published |
 
 ## The future (planned, and said to be planned)
 
@@ -77,6 +77,43 @@ Book paths are in the book's repository, `rrahimi-uci/building-enterprise-genera
 | "Planned, not built yet" | Package M27, issue #632, is open |
 | Credential leases, signed promotion, knowledge hub, governed memory, federation, regional cells | [docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md](../docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md), rows D6 to D14 |
 
+## The roadmap, release by release (moves)
+
+All from the "Release schedule and outcomes" table of
+[docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md](../docs/planning/PREVIEW_TO_MVP_RELEASE_TRAIN.md), unless noted.
+
+| Claim | Evidence |
+| --- | --- |
+| Alpha 0.1.0a1 shipped in October 2026, with the listed contents | Tag `caliber-v0.1.0a1`, prerelease of 2026-10-23; [docs/start/alpha-scope.md](../docs/start/alpha-scope.md) |
+| Preview 1: immutable manifest, exact grants and authorized context at admission | Preview 1 row ("pinned admission and authority foundations") |
+| Preview 1's engineering work is merged and passed its acceptance report | [docs/reports/egi/D2-acceptance.md](../docs/reports/egi/D2-acceptance.md): "PASS for engineering acceptance, with the scope exceptions listed"; B02 #517 and B03 #518 closed. Control issues #609 and #610 are still open |
+| Preview 2: exact approval by a different person, delivered once, nothing re-sent while the outcome is unknown, across restarts | Preview 2 row ("no unapproved or duplicate downstream mutation across restart/lease handoff") |
+| Preview 3: verified outcome, side-effect-free replay, evaluation gate for a release candidate | Preview 3 row |
+| Previews 2 and 3 are partly built and their gates are open; no Preview published | Epics B04 #520, B05 #522, B06 #523, B09 #527, B10 #528, B14 #538 open; control issues #611 and #612 open; `gh release list` shows only the alpha |
+| Beta: one governed workflow across UI, API, SDK and CLI; upgrade, restore, fault matrix, bounded real-provider trial, independent security review | Beta row |
+| Pilot: two use cases, a second connector, an independent operator; credential leases, signed promotion, protected audit, isolation, budgets, restore drills, measured limits | Pilot row and the D6 to D9 epics |
+| MVP: autonomy levels, OIDC and SCIM, regional cells and residency, knowledge hub, durable memory, federation, companion case with a test per traceability row, final independent review | MVP row and the D10 to D15 epics |
+
+## How it compares (moves)
+
+Source: [docs/product/competitive-analysis.md](../docs/product/competitive-analysis.md), reviewed 2026-12-10, which
+cites a primary source for each competitor claim in its references section. Products in this market change quickly,
+so re-read the relevant section before publishing.
+
+| Claim | Evidence in the competitive analysis |
+| --- | --- |
+| LangSmith, Langfuse, Arize Phoenix and the cloud platforms are among the tools CALIBER is most often compared with | Scope note; sections 6C and 6E |
+| All four trace and evaluate well | Section 4, capability matrix, tracing and evaluation columns |
+| LangSmith: promotion is a pointer move with no evaluation gate or approval step; gates are built in CI; proprietary; self-hosting needs an enterprise licence | Section 6C, LangSmith; section 4 |
+| Langfuse: a CI action can fail on a regression; protected labels are paid; its guide says prompt-promotion approval is not built in; MIT core; the audit log is an enterprise feature | Section 6C, Langfuse; section 4 governance column |
+| Phoenix: evaluates and can optimize a prompt, but has no gated promotion; Elastic License 2.0 | Section 6C, Arize Phoenix |
+| The clouds: gating is assembled in pipelines; managed services | Section 6E; section 4 |
+| Langfuse and Phoenix do not host knowledge | Section 6C ("no knowledge bases") |
+| LangSmith does not host knowledge | Not in the analysis. Checked 2026-12-21: LangChain's [MongoDB partnership announcement](https://www.langchain.com/blog/announcing-the-langchain-mongodb-partnership-the-ai-agent-stack-that-runs-on-the-database-you-already-trust) (March 2026) and its [knowledge-base tutorial](https://docs.langchain.com/oss/python/langchain/knowledge-base.md) have the vectors in an external store, with LangSmith tracing and evaluating retrieval |
+| Of the clouds, only AWS offers managed graph retrieval | Section 9 ("only AWS offers managed graph-RAG"); section 4 |
+| CALIBER: Apache 2.0, no per-token platform fee; tools, skills, workflows and knowledge bases governed; graph retrieval built in; promotion rules differ by asset type | Section 7, strengths 3, 5, 7 and 8; section 4 CALIBER row |
+| Where they are ahead: maturity, polish, integrations, managed hosting, compliance certifications; MLflow is adding parts of the loop | Section 8, weaknesses 1, 2, 5 and 9; section 6C, "They win" |
+
 ## Claims deliberately not made
 
 - That CALIBER is production-ready, or a Beta. It is an alpha.
@@ -87,3 +124,4 @@ Book paths are in the book's repository, `rrahimi-uci/building-enterprise-genera
 - That GraphRAG is worse in general. The numbers are for one demo corpus of 41 questions.
 - Any release date. The release train has week targets, and it says the later stages need a reforecast.
 - Any customer, user count or benchmark against another product.
+- That CALIBER beats the other tools overall. The comparison names where each one is ahead.

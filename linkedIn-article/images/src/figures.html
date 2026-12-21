@@ -91,6 +91,21 @@
   #ladder .rules { margin-top: 24px; display: flex; gap: 16px; }
   #ladder .rule { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 92px; font-size: 32px; font-weight: 800; text-align: center; padding: 12px 10px; border-radius: 18px; border: 2px solid var(--border); background: rgba(139, 123, 255, 0.16); }
 
+  /* ---------- how it compares ---------- */
+  #compare .h1 { font-size: 66px; }
+  #compare .grid { margin-top: 26px; display: grid; grid-template-columns: 450px repeat(5, minmax(0, 1fr)); gap: 8px 10px; }
+  #compare .hd { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 84px; font-size: 32px; font-weight: 900; line-height: 1.05; text-align: center; }
+  #compare .hd small { white-space: nowrap; font-size: 19px; font-weight: 700; color: var(--muted); letter-spacing: 0.03em; margin-top: 4px; }
+  #compare .hd.me { color: var(--accent2); }
+  #compare .lab { display: flex; align-items: center; height: 74px; padding: 0 22px; border-radius: 16px; font-size: 29px; font-weight: 800; line-height: 1.14; background: var(--card); border: 2px solid var(--border); }
+  #compare .c { display: flex; align-items: center; justify-content: center; gap: 10px; height: 74px; padding: 0 10px; border-radius: 16px; font-size: 26px; font-weight: 700; line-height: 1.1; text-align: center; color: var(--text2); background: rgba(255, 255, 255, 0.03); border: 2px solid rgba(155, 138, 255, 0.18); }
+  #compare .c::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; }
+  #compare .y::before { background: var(--green); } #compare .p::before { background: var(--amber); } #compare .n::before { background: var(--red); }
+  #compare .us { color: var(--text); background: rgba(139, 123, 255, 0.16); border-color: rgba(139, 123, 255, 0.6); }
+  #compare .foot { font-size: 26px; }
+  #compare .legend { display: flex; gap: 26px; white-space: nowrap; }
+  #compare .legend i { display: inline-block; width: 16px; height: 16px; border-radius: 50%; margin-right: 8px; }
+
   /* ---------- road ahead ---------- */
   #road .track { margin-top: 56px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; position: relative; }
   #road .line { position: absolute; left: 30px; right: 30px; top: 31px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--green) 0 14%, var(--accent) 34%, rgba(155, 138, 255, 0.35) 62%); }
@@ -213,7 +228,7 @@
     <div class="stop done"><div class="dot">✓</div><div class="stopc"><h3>Alpha</h3><div class="st">Shipped</div><ul>
       <li>The governed loop for prompts, skills and tools</li><li>Workflows and knowledge bases</li><li>Aria, the SDK and 21 labs</li></ul></div></div>
     <div class="stop now"><div class="dot"></div><div class="stopc"><h3>Previews</h3><div class="st">In progress</div><ul>
-      <li>Pinned run admission</li><li>One governed external action</li><li>Verified outcome and offline replay</li></ul></div></div>
+      <li>1 · Pinned admission</li><li>2 · An approved external action</li><li>3 · Verified outcome, replay</li></ul></div></div>
     <div class="stop now"><div class="dot"></div><div class="stopc"><h3>Beta</h3><div class="st">Gate on hold</div><ul>
       <li>One supported governed workflow across UI, API, SDK and CLI</li><li>Independent security review</li></ul></div></div>
     <div class="stop"><div class="dot"></div><div class="stopc"><h3>Pilot</h3><div class="st">Planned</div><ul>
@@ -222,6 +237,24 @@
       <li>Autonomy levels</li><li>Knowledge hub, governed memory</li><li>Agent-to-agent federation</li><li>Regional cells</li></ul></div></div>
   </div>
   <div class="foot"><span><b>Every gate passes on evidence.</b> A missed gate moves the release, not the criteria.</span></div>
+</section>
+
+<!-- 07 · how it compares --------------------------------------------------------------------------------- -->
+<section class="fig" id="compare">
+  <div class="kicker">How it compares · December 2026</div>
+  <div class="h1">Where CALIBER is different, <span class="grad">and where it is not</span></div>
+  <div class="grid">
+    <div></div><div class="hd me">CALIBER</div><div class="hd">LangSmith</div><div class="hd">Langfuse</div><div class="hd">Arize Phoenix</div><div class="hd">The clouds<small>AWS · Google · Microsoft</small></div>
+    <div class="lab">Open source</div><div class="c y us">Apache 2.0</div><div class="c n">Proprietary</div><div class="c p">MIT core, paid extras</div><div class="c p">Source-available</div><div class="c n">Managed service</div>
+    <div class="lab">Runs in your own infrastructure</div><div class="c y us">Yes</div><div class="c p">Enterprise licence</div><div class="c y">Yes</div><div class="c y">Yes</div><div class="c n">No</div>
+    <div class="lab">Tracing and evaluation</div><div class="c y us">Via MLflow</div><div class="c y">Strong</div><div class="c y">Strong</div><div class="c y">Strong</div><div class="c y">Yes</div>
+    <div class="lab">Gated, approved promotion and rollback</div><div class="c y us">Built in, per asset</div><div class="c p">Build it in CI</div><div class="c p">Approval is DIY</div><div class="c n">Not offered</div><div class="c p">Build it in pipelines</div>
+    <div class="lab">Governs tools, skills, workflows and knowledge</div><div class="c y us">One loop for all</div><div class="c p">Prompts</div><div class="c p">Prompts</div><div class="c p">Prompts</div><div class="c p">Separate services</div>
+    <div class="lab">Knowledge bases with graph retrieval</div><div class="c y us">Built in</div><div class="c n">Not offered</div><div class="c n">Not offered</div><div class="c n">Not offered</div><div class="c p">Graph on AWS only</div>
+    <div class="lab">Managed hosting</div><div class="c n us">Self-host only</div><div class="c y">SaaS</div><div class="c y">Cloud</div><div class="c y">Cloud</div><div class="c y">Yes</div>
+    <div class="lab">Maturity and community</div><div class="c n us">Young alpha</div><div class="c y">Established</div><div class="c y">Established</div><div class="c y">Established</div><div class="c y">Enterprise-grade</div>
+  </div>
+  <div class="foot"><span>Sources: <b>docs/product/competitive-analysis.md</b> in the CALIBER repository</span><span class="legend"><span><i style="background:var(--green)"></i>strong</span><span><i style="background:var(--amber)"></i>partial or do-it-yourself</span><span><i style="background:var(--red)"></i>absent or behind</span></span></div>
 </section>
 
 <script>

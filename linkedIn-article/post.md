@@ -32,6 +32,8 @@ I wrote up how the two connect:
 
 → how each day of that week became an executable test
 → what works today and what does not yet. It is an alpha, and the Beta gate currently says "hold"
+→ how it compares with LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms, including where they are ahead
+→ the roadmap, release by release, from the alpha to the whole book
 → where it is going: autonomy as a dial, set per use case, with a person as the owner at every level
 
 The article, the code and the book are linked in the first comment. The code is Apache 2.0 and the book is free to read.
@@ -103,9 +105,31 @@ Three rules:
 This is CALIBER's design for it. It is planned, and not built yet.
 ```
 
+**How it compares** (`images/07-how-it-compares.png`)
+
+```text
+LangSmith, Langfuse, Arize Phoenix and the cloud agent platforms all trace and evaluate AI agents well. So why build CALIBER?
+
+Because measuring a change is not the same as governing it. In CALIBER, evaluation evidence, a person's review, an audited apply and a rollback are the built-in path, for tools, skills, workflows and knowledge bases as well as prompts. It is all Apache 2.0, and it runs on your infrastructure.
+
+Where they are ahead, and they are: maturity, polish, integrations and managed hosting. CALIBER is a young alpha.
+
+The full comparison, with sources and CALIBER's weaknesses, is linked in the first comment.
+```
+
+**The roadmap** (`images/06-road-ahead.png`)
+
+```text
+Alpha → Preview 1 → Preview 2 → Preview 3 → Beta → Pilot → MVP.
+
+Each release has a written goal and an exit test, and none has a date. Pinned admission. One approved external action. Proof and replay. One supported workflow. Someone else runs it. Then the whole book.
+
+A missed gate moves the release, not the criteria.
+```
+
 ## Notes
 
 - Every statement in these posts is in the article, and [claims.md](claims.md) lists the evidence for each.
 - Do not claim more than the article does. In particular: CALIBER does not repair workflows by itself, the
   autonomy levels are not implemented, and the Beta is not released.
-- LinkedIn limits a post to 3,000 characters. The launch post is about 1,500.
+- LinkedIn limits a post to 3,000 characters. The launch post is about 1,700.

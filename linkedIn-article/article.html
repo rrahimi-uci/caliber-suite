@@ -177,6 +177,7 @@
     h1 { font-size: 42px; line-height: 1.2; margin: 0 0 16px; }
     h2 { font-size: 30px; line-height: 1.25; margin: 48px 0 12px; }
     img { display: block; max-width: 100%; height: auto; margin: 28px auto; border-radius: 6px; }
+    video { display: block; width: 100%; height: auto; margin: 20px auto 28px; border-radius: 6px; background: #000; }
     figure { margin: 0; }
     figcaption { display: none; }
     blockquote { margin: 28px 0; padding: 4px 24px; border-left: 4px solid #6d5efc; font-size: 24px; }
@@ -188,10 +189,16 @@
 <h1 id="a-book-made-the-argument-caliber-has-to-prove-it">A book made
 the argument. CALIBER has to prove it.</h1>
 <p><em>How my book on governed enterprise AI connects to CALIBER, the
-open-source control plane for AI agents: what it does today, what it
-does not do yet, and where it is going.</em></p>
+open-source control plane for AI agents: what it does today, how it
+compares, what it does not do yet, and where it is going.</em></p>
 <p><img src="images/01-cover.png"
 alt="The model proposes. The system decides. The evidence proves." /></p>
+<p><strong>▶ The two-minute version.</strong> The whole article as a
+short video, with captions.</p>
+<video controls preload="metadata" playsinline width="100%" poster="video/caliber-book-teaser-poster.jpg">
+<source src="video/caliber-book-teaser-captioned.mp4" type="video/mp4">
+</video>
+
 <p>An agent demo is easy to build. Ten lines of code can read the
 documents, call the right tools and produce an answer that makes the
 room lean forward.</p>
@@ -261,8 +268,11 @@ it governs changes to the things a run uses. Keep your runtime, and let
 CALIBER decide which version of each asset is live.</p>
 <p><strong>▶ Watch the 12-minute overview:</strong> <a
 href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">https://rrahimi-uci.github.io/caliber-suite/overview-video.html</a></p>
-<p><img src="images/video-poster.jpg"
-alt="CALIBER: the control plane for AI agents" /></p>
+<video controls preload="metadata" playsinline width="100%" poster="images/video-poster.jpg">
+<source src="../overview-video/output/caliber.mp4" type="video/mp4">
+<track kind="captions" src="../overview-video/output/caliber.vtt" srclang="en" label="English">
+</video>
+
 <p>The video follows one concrete job, a support team's refund workflow,
 using recordings of the real product. In short:</p>
 <p><strong>Build, run and inspect.</strong> A visual studio with 31 node
@@ -300,6 +310,53 @@ alt="Aria at full autonomy: drafted, validated, tested, approved, published" /><
 <p><strong>Automate it.</strong> A typed Python SDK, and a CLI whose
 exit codes are the interface: 3 means a person has to act, 4 means a
 quality gate said no.</p>
+<h2 id="how-it-compares">How it compares</h2>
+<p>There are strong tools in this space, and building another one needs
+a reason. The four CALIBER is most often compared with are LangSmith,
+Langfuse, Arize Phoenix and the agent platforms of the big clouds: AWS
+Bedrock AgentCore, Google Vertex AI and Microsoft Foundry.</p>
+<p><img src="images/07-how-it-compares.png"
+alt="Where CALIBER is different, and where it is not" /></p>
+<p>Four differences matter.</p>
+<ol type="1">
+<li><strong>It governs the change, not only the measurement.</strong>
+All four trace and evaluate well. The difference is what happens next.
+In LangSmith, moving a prompt to production is a pointer move with no
+evaluation gate or approval step, and a gate is something you build in
+CI. Langfuse can fail CI on a regression and limit who may move the
+production label, a paid feature, but its own guide says approval for
+prompt promotion is not built in. Phoenix measures, and can even
+optimize a prompt, but it does not ship one. On the clouds, gating is a
+pipeline you assemble yourself. In CALIBER, evaluation evidence, a
+person's review, an audited apply and a rollback are the built-in path.
+The exact rules differ by asset type, and the repository documents which
+apply where.</li>
+<li><strong>It covers what an agent is made of, not only its
+prompts.</strong> Tools, skills, workflows and knowledge bases go
+through the same loop, and knowledge bases with hybrid and graph
+retrieval are built in. LangSmith, Langfuse and Phoenix do not host
+knowledge. Of the clouds, only AWS offers managed graph retrieval.</li>
+<li><strong>All of it is open source and runs on your
+infrastructure.</strong> Apache 2.0, with no paid tier holding back
+governance features and no per-token platform fee. LangSmith is
+proprietary, and self-hosting it takes an enterprise licence. Phoenix is
+source-available under the Elastic License 2.0. Langfuse's core is MIT,
+while protected labels and the audit log are paid. The cloud platforms
+are managed services.</li>
+<li><strong>It is built against a failure model.</strong> The governed
+path is tested by killing processes and checking what the downstream
+system saw, and a book explains every design decision behind it.</li>
+</ol>
+<p><strong>Where they are ahead.</strong> They are mature and widely
+used, with years in production. Their tracing and evaluation interfaces
+are more polished, and they integrate with more frameworks. The clouds
+host the models, scale for you and carry compliance certifications that
+a self-hosted alpha does not have. If all you need is to trace and
+evaluate, any of them is lighter than running CALIBER. And MLflow, which
+CALIBER builds on, is adding parts of this loop itself.</p>
+<p>The full comparison, with its sources and an equally direct list of
+CALIBER's weaknesses, is in the repository: <a
+href="https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md">https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md</a></p>
 <h2 id="where-the-book-and-the-code-meet">Where the book and the code
 meet</h2>
 <p>In October I made the link explicit: CALIBER is the reference
@@ -369,10 +426,49 @@ agent that reviews must differ from the agent that wrote.</li>
 level takes a measured track record and an owner's decision. A tripped
 metric moves a use case down one level at once.</li>
 </ol>
-<p>Every increase in autonomy is paid for with evidence. From there the
-roadmap follows the rest of the book: credential leases and signed
-promotion, a governed knowledge hub and memory, agent-to-agent
-federation, regional cells.</p>
+<p>Every increase in autonomy is paid for with evidence.</p>
+<h2 id="the-roadmap-what-each-release-delivers">The roadmap: what each
+release delivers</h2>
+<p>The autonomy levels come at the end of a release train. CALIBER is at
+its first stop today. Each later release has a written goal and an exit
+test, and read in order they close the gap between the alpha and the
+book:</p>
+<ul>
+<li><strong>Alpha, 0.1.0a1: shipped in October 2026.</strong> The
+governed loop for prompts, skills and tools, the Workflow Studio,
+knowledge bases, Aria, the SDK and CLI, and 21 labs. It installs on a
+laptop.</li>
+<li><strong>Preview 1: pinned admission.</strong> A run starts only with
+an immutable manifest of the versions, grants and context it may use, so
+a new release cannot change what a running case is allowed to use. Its
+engineering work is merged and has passed its acceptance report.</li>
+<li><strong>Preview 2: one governed external action.</strong> A
+protected action, approved in its exact form by a different person,
+reaches the downstream system once. When the outcome is unknown, nothing
+is sent again until the system of record answers, even across
+restarts.</li>
+<li><strong>Preview 3: proof.</strong> The outcome is verified against
+the system of record, history replays without side effects, and a new
+release candidate has to pass an evaluation gate.</li>
+<li><strong>Beta: one supported workflow.</strong> A single governed
+workflow, documented and installable, across the UI, API, SDK and CLI.
+Its gate adds an upgrade from the alpha, a restore, a fault matrix, a
+bounded trial with real model providers and an independent security
+review.</li>
+<li><strong>Pilot: someone else runs it.</strong> Two controlled use
+cases and a second connector, operated by someone outside the team, with
+credential leases, signed promotion, protected audit, isolated workers,
+budgets, restore drills and measured limits.</li>
+<li><strong>MVP: the whole book.</strong> The complete single-tenant
+reference implementation: the autonomy levels, enterprise identity (OIDC
+and SCIM), regional cells and data residency, a governed knowledge hub,
+durable memory, agent-to-agent federation, and the book's companion case
+with a passing test for every row of the traceability table. It closes
+with an independent security and release review.</li>
+</ul>
+<p>Previews 2 and 3 are partly built. The scenario tests above already
+run on <code>main</code>, and their gates are still open. No Preview has
+been published as a release yet.</p>
 <p><img src="images/06-road-ahead.png"
 alt="Each release is a gate, not a date" /></p>
 <p>I am not putting dates on it. Each release is a gate that passes on
@@ -385,6 +481,9 @@ href="https://github.com/rrahimi-uci/caliber-suite">https://github.com/rrahimi-u
 <li><strong>Watch the overview.</strong> Twelve minutes, real footage:
 <a
 href="https://rrahimi-uci.github.io/caliber-suite/overview-video.html">https://rrahimi-uci.github.io/caliber-suite/overview-video.html</a></li>
+<li><strong>Compare it yourself.</strong> The competitive analysis, with
+sources: <a
+href="https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md">https://github.com/rrahimi-uci/caliber-suite/blob/main/docs/product/competitive-analysis.md</a></li>
 <li><strong>Read the book.</strong> Free to read: <a
 href="https://github.com/rrahimi-uci/building-enterprise-general-intelligence">https://github.com/rrahimi-uci/building-enterprise-general-intelligence</a></li>
 </ul>
